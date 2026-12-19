@@ -6,7 +6,7 @@ superseded_by: []
 amended_by: []
 supersedes: [20261219-main, 20261219-projects]
 topic: [menu, projects, trash]
-summary: 行で Enter を押すと小さな命令の窓を開く。TRASH・PROJECTS・DONE/TRASH のプロジェクト・CONFIG の行の命令を定める
+summary: TRASH と PROJECTS の行、DONE/TRASH の下段のプロジェクトの行で Enter を押すと命令の窓を開く。項目の行は詳細の窓のまま
 from: ai
 ---
 # 行の操作の窓
@@ -23,6 +23,7 @@ TRASH の行、PROJECTS の行、DONE と TRASH の下段のプロジェクト�
 
 承認済みの [メイン画面](screen-20261219-main.md)、[PROJECTS 画面](screen-20261219-projects.md)、[ゴミ箱と復元](../function/function-20261219-trash-restore.md)は、復元・ゴミ箱を空にする操作・プロジェクトの状態を変える操作の入口を決めていませんでした。
 計画の決定 D19 で、入口を命令の窓に決めました。
+これに伴い、2 つの定めが変わります。メイン画面は「一覧で Enter を押すと項目の詳細の窓が開く」と定めていましたが、TRASH の行では命令の窓を開きます。PROJECTS 画面は「Enter で中の行動の一覧に入る」と定めていましたが、Enter では命令の窓を開き、OPEN を選ぶと中に入ります。
 この文書は、メイン画面と PROJECTS 画面に操作を足します。CONFIG 画面の行の命令は [マウスと入力欄の操作](screen-20261219-mouse-and-fields.md) に書きます。
 
 ## 共通の動き
@@ -35,7 +36,7 @@ TRASH の行、PROJECTS の行、DONE と TRASH の下段のプロジェクト�
 
 | 行 | Enter で出るもの |
 |---|---|
-| 項目の一覧の行(INBOX / NEXT / WAITING / SOMEDAY / CALENDAR / DONE) | [項目の詳細](screen-20261219-item-detail.md)の窓 |
+| 項目の一覧の行(INBOX / NEXT / WAITING / SOMEDAY / CALENDAR / DONE と、プロジェクトの中の行動) | [項目の詳細](screen-20261219-item-detail.md)の窓 |
 | TRASH の項目の行 | 命令の窓 [RESTORE / EMPTY ALL / CANCEL] |
 | PROJECTS の行 | 命令の窓 [OPEN / RENAME / SOMEDAY・ACTIVE / DONE / TRASH / CANCEL] |
 | DONE の下段のプロジェクトの行 | 命令の窓 [RESTORE / CANCEL] |

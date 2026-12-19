@@ -133,3 +133,77 @@
 | state-project-status ほか | 整合 | 食い違いなし | なし |
 
 check.ts は、引き直す側の `supersedes` に引き直される文書の ID が入っていないと双方向の検査に通らない。そのため、新しい文書の `supersedes` には引き直す対象を入れている(`status` は引き直された側が amended)。
+
+## T5d 承認(Fable, 2026-12-19)
+
+書き手の確認は使わず、計画 2 節・3.1〜3.6 を正として、有効な文書の全部と突き合わせ直しました。
+突き合わせた文書: 仕様 31 本(新しい 7 本、引き直された 10 本、そのほかの 14 本)、ADR 3 本。
+`tools/docs/index.ts` で索引を作り直し、`tools/docs/check.ts` は ADR 4 本・仕様 31 本・躓き 1 本とも問題なしです。
+
+### 形式の確認
+
+- 引き直された 10 本の差分は、`status: accepted → amended` と `amended_by` の 2 行だけです。本文は 1 字も変わっていません(`git diff 1282fc0~1 1282fc0` で確認)
+- 新しい文書の `supersedes` に引き直す相手の ID を入れる書き方は、道具が求める形です。`skills/ADR/adr/doc-check.ts` は、`amended_by` に挙げた相手の `supersedes` に自分が無いと誤りにします。受け入れます
+- 新しい 7 本はすべて `from: ai` で、引き直す相手もすべて `from: ai` です。`from: user` の request は変えていません
+
+### 矛盾の確認
+
+| 相手 | 判定 | 中身 | 解消 |
+|---|---|---|---|
+| ADR local-sqlite-rust ↔ function-exp-archived / model-setting-exp-archived / command-contract-v2(D17) | 矛盾 | ADR の Decision は「EXP は保存せず、完了の件数から計算します」。D17 は消える分を `exp_archived` に保存する。書き手は ADR を突き合わせたと書いたが、この食い違いを挙げていなかった | 相手は `from: ai`。ADR `20261219-exp-archived-setting` を足し、EXP の 1 行だけを引き直した(元の ADR は front matter だけ amended に変更) |
+| command-contract-v2 の経緯 ↔ 計画 4 節 | 前提のずれ | 「画面側(T3)と Rust 側(T4)」と、タスクの番号が逆だった(T3 が Rust、T4 が TS) | タスクの番号を外し、「Rust 側と画面側を並行で作るときの境界」と書き直した |
+| row-commands の summary ↔ 本文 | 前提のずれ | summary は CONFIG の行の命令も定めると書くが、本文は mouse-and-fields に任せている。「行で Enter → 命令の窓」も、項目の行(詳細の窓)と合わない | summary を本文に合わせた |
+| row-commands ↔ screen-main / screen-projects | 前提のずれ | 経緯は「入口を決めていなかった」とだけ書くが、実際は TRASH の行の Enter(詳細の窓 → 命令の窓)と PROJECTS の Enter(中に入る → 命令の窓の OPEN)を変えている | 変わる 2 点を経緯に書いた |
+| row-commands ↔ D19 | 前提のずれ(抜け) | 詳細の窓を開く行の一覧に、プロジェクトの中の行動が無かった | 足した |
+| mouse-and-fields ↔ screen-config | 前提のずれ | CONFIG の「Enter(コンテキストで)名前を変更する」を命令の窓に変えるのに、経緯に書かれていなかった | 経緯に書いた |
+| mouse-and-fields の概要 ↔ 本文 | 前提のずれ | 概要は「キーの割り当ては別の文書で定める」と書くが、本文は詳細の窓の Tab / Enter / ⌘Enter を定めている | 概要を「部品とその操作が対象。割り当ての一覧は規則の側」に直した |
+| keymap-v2 の概要 ↔ 表 | 前提のずれ | 「3 つの割り当て」と書くが、表は 5 行ある | 数を外した |
+| D15 ↔ command-contract-v2 | 整合 | key → value の対応、拒否は日本語の文字列。「保存されていない key は含めない」は、D2・D17 の「無ければ既定値」と同じ前提 | |
+| D16・D17 ↔ function-exp-archived / command-contract-v2 / model-setting-exp-archived ↔ function-exp-atb / function-trash-restore / state-item-status / state-project-status | 整合 | 式、件数、足してから消す順が一致。完了の取り消しで減る規則(D4)、プロジェクトの `project_id` を NULL にする規則(D10)は元のまま。「1 つのトランザクションでする」は D17 に無いが、「足してから消す」を守るための条件で、決定を変えない | |
+| D18・D19 ↔ function-engage-filter-projects ↔ function-engage-filter / model-project / state-project-status / function-reorder / function-weekly-review | 整合 | 行動の一覧の条件、PROJECTS の並び、下段の置き場所が一致。NO NEXT ACTION は active だけ(D8)のまま | |
+| D19 ↔ row-commands ↔ screen-item-detail / function-trash-restore / rule-keymap / rule-command-contract | 整合 | 命令の並び、EMPTY ALL の確認、RESTORE は `restore_item` / `update_project`(D11)。「trash の項目は復元で戻す」(item-detail)とも合う | |
+| D20 ↔ mouse-and-fields / keymap-v2 ↔ function-capture / function-clarify / screen-capture / screen-clarify / screen-review / function-sound-setting / model-context | 整合 | PROCESS INBOX の行は function-clarify の「メニューから始める」に当たる。+ CAPTURE は同じ収集の窓を開くので、収集口は 1 つのまま(C1)。REVIEW の ←/→ は別の窓の操作でぶつからない | |
+| D21 ↔ function-clarify / screen-clarify | 整合 | 元の項目を最初の行動に変える点は一致。引き直しは要らない | |
+| request-20261219-gtd-todo(from: user) | 整合 | 要望 5・6・7・9・11・15 と食い違わない | |
+| ADR app-stack / reorder-dnd-kit | 整合 | | |
+
+### 書き手の未決の点
+
+| 点 | 判定 | 理由 |
+|---|---|---|
+| (a) 詳細の窓で、メモ以外の欄の Enter は保存して閉じる | 受け入れる | D20 が変えたのはメモの欄の Enter だけ。引き直していない所は元の文書(Enter で保存)が有効なので、書き手の読みが決まりどおり |
+| (b) CONFIG のコンテキストの行に `Backspace` の削除を残す | 受け入れる | D20 は命令の窓を足しただけで、`Backspace` を外していない。項目の一覧も、`Backspace` と詳細の窓の TRASH ボタンの 2 つの入口を持つので、型も揃う |
+| (c) DONE / TRASH の下段のプロジェクトは `sort_order` 順 | 受け入れる | プロジェクトは完了日時を持たず、並びに使える列は `sort_order` だけ。state-project-status の「状態が変わると移動先の末尾に並ぶ」により、入れた順になり、D13 の TRASH の並びとも揃う |
+
+### 直した点
+
+- 内容: 上の表の「解消」の 8 件(ADR 1 本の追加、command-contract-v2、row-commands 3 件、mouse-and-fields 2 件、keymap-v2)
+- 書き方: keymap-v2 の「←/→ を使うと、行の移動には使われません」を、主語のはっきりした文に直した
+
+### 判定
+
+| 文書 | 判定 |
+|---|---|
+| function-20261219-exp-archived | 承認 |
+| model-20261219-setting-exp-archived | 承認 |
+| rule-20261219-command-contract-v2 | 承認(直してから) |
+| function-20261219-engage-filter-projects | 承認 |
+| screen-20261219-row-commands | 承認(直してから) |
+| screen-20261219-mouse-and-fields | 承認(直してから) |
+| rule-20261219-keymap-v2 | 承認(直してから) |
+| 引き直された 10 本の front matter | 承認(本文は変更なし) |
+| ADR 20261219-exp-archived-setting | 承認する Fable が、矛盾の解消のために自分で書いた。内容は D17 の写しだけ。書いた者と承認した者が同じなので、メインが見直すかを決める |
+
+差し戻しはありません。文書どうしの未解消の食い違いは残っていません。
+
+### メインの判断が要る(計画が決めていないので、仕様には書いていない)
+
+1. ADR `20261219-exp-archived-setting` を、別の Fable に承認させ直すか
+2. PROJECTS は active と someday の 2 つの組に分かれた。`S` / ドラッグの並べ替えを、組をまたいでできるか(同じ組の中だけにするのが自然)
+3. NEXT のコンテキストの切り替えを、マウスでする入口(D20 は ←/→ だけを決めている)
+4. 行のチェックボックスを出す一覧(`Space` が効く一覧と同じにするのが自然。DONE と TRASH には出さない)
+5. D21 の「プロジェクト名の初期値は元の項目の題」は、計画にだけあり、仕様(function-clarify / screen-clarify)には無い。仕様に足すなら引き直しが要る
+
+### ユーザの判断が要る
+
+ありません。
