@@ -6,7 +6,7 @@ superseded_by: []
 amended_by: []
 supersedes: []
 topic: [view]
-summary: ドラッグは dnd-kit、キーの入れ替えは自前。並びは整数の sort_order を id 配列から振り直す
+summary: ドラッグは dnd-kit、キーの入れ替えは自前。並びは整数の sort_order を id 配列から割り当て直す
 from: ai
 ---
 # ADR-20261219-reorder-dnd-kit: 並べ替えに dnd-kit を使う
@@ -15,7 +15,7 @@ from: ai
 
 一覧のドラッグの並べ替えには `@dnd-kit/core` と `@dnd-kit/sortable` を使い、キーボードの入れ替えは自前で作ります。
 materia-ui に並べ替えの部品が無く、WKWebView の HTML5 ドラッグは挙動が不安定だからです。
-並び順は整数の `sort_order` で持ち、新しい並びの id の配列を渡して振り直します。
+並び順は整数の `sort_order` で持ち、新しい並びの id の配列を渡して、渡した項目の値を使い回して割り当て直します。
 対象は INBOX / NEXT / PROJECTS / WAITING / SOMEDAY とプロジェクト内の行動で、CALENDAR は対象外です。
 
 ## Status
@@ -34,7 +34,7 @@ Accepted (2026-12-19)
 - ドラッグは、ポインタイベントで動く dnd-kit を使います。追加の依存です
 - キーボードの入れ替えは自前で作ります。`domain` の `swap` と画面の状態で、`S` で掴み、↑↓ で移動先を選び、Enter で入れ替えます
 - 並び順は整数の `sort_order` です
-- 並べ替えのたびに、新しい並びの id の配列を `reorder_items` / `reorder_projects` に渡し、0 から振り直します
+- 並べ替えのたびに、新しい並びの id の配列を `reorder_items` / `reorder_projects` に渡し、渡された項目が今持つ値を昇順に並べて割り当て直します。渡していない項目は変えません
 - ドラッグの終了時(`onDragEnd`)に、保存のコマンドを呼びます
 
 ### 検討した代替

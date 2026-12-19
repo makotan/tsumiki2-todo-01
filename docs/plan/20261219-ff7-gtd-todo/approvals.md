@@ -25,3 +25,19 @@
 - ATB:対象は done・trash でない項目に限る。残りの日数は「今日と date の差」で数え、7 日前 0% から当日 100% まで日ごとに等間隔で増える
 - NEXT の一覧は、プロジェクトにぶら下がる行動(status が next)を含む。次の行動が無いプロジェクトは「status が next の項目が 0 件の active なプロジェクト」と定義した
 - DONE / TRASH の並びは `sort_order` 順とした(計画は指定なし)
+
+### 計画 3.5「細部の決定」D1〜D14 の反映(2026-12-19)
+
+メインの決定 D1〜D14(plan.md 3.5)を、仕様と ADR に反映しました。補った点の一覧は、すべて 3.5 の決定に置き換わりました。矛盾の確認は、3.5 を含めて新しい文書どうしと計画で再度行い、食い違いはありません。
+
+| 決定 | 反映先 |
+|---|---|
+| D1 | function-clarify |
+| D2 | function-sound-setting |
+| D3 / D4 | state-item-status、function-exp-atb、rule-command-contract |
+| D5 / D6 | state-item-status、model-item、rule-command-contract |
+| D7 / D8 | function-exp-atb、function-engage-filter |
+| D9 | function-reorder、rule-command-contract、model-item、ADR reorder-dnd-kit |
+| D10 / D11 / D12 | function-trash-restore、state-project-status、rule-command-contract |
+| D13 | function-engage-filter、screen-main |
+| D14 | function-clarify、screen-clarify、screen-review |

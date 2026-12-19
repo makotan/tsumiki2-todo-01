@@ -23,7 +23,7 @@ from: ai
 - 設定は CONFIG の画面で切り替えます
 - 切り替えると、すぐに `set_setting` で `sound_enabled` を `true` か `false` に保存します
 - 起動のときに `sound_enabled` を読み、音を鳴らすかを決めます
-- `sound_enabled` の保存が無い初回は、音を鳴らす側(`true`)として扱います
+- `sound_enabled` の保存が無い初回は、音を鳴らす側(`true`)として扱います。初回から FF7 の感触を出すためです
 
 ## 関連
 

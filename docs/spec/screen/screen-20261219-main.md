@@ -38,6 +38,7 @@ from: ai
 - 左のウィンドウに、選んだ一覧の項目を出します
 - 一覧で Enter を押すと、[項目の詳細](screen-20261219-item-detail.md)の窓が開きます
 - `Space` で完了、`Backspace` でゴミ箱、`S` で入れ替え、`P`(INBOX で)で振り分けを始めます
+- DONE は完了の新しい順、TRASH は入れた順に並び、どちらも並べ替えられません
 - 日付が 7 日以内の項目には、ATB ゲージを出します
 - NEXT では、コンテキストで絞り込めます
 - PROJECTS は [PROJECTS 画面](screen-20261219-projects.md)、REVIEW は [REVIEW 画面](screen-20261219-review.md)、CONFIG は [CONFIG 画面](screen-20261219-config.md)に移ります

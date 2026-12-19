@@ -28,8 +28,11 @@ NEXT の一覧はコンテキストで絞れます。
 | SOMEDAY | status が someday | `sort_order` 順 |
 | CALENDAR | status が calendar | `date` の昇順 |
 | PROJECTS | プロジェクトの status が active | `sort_order` 順 |
-| DONE | status が done | `sort_order` 順 |
-| TRASH | status が trash | `sort_order` 順 |
+| DONE | status が done | `completed_at` の新しい順 |
+| TRASH | status が trash | `sort_order` 順(入れた順) |
+
+DONE と TRASH は、並べ替えの対象外です。完了の履歴は新しい順が見やすいからです。
+NEXT の一覧には、プロジェクトにぶら下がる行動(status が next)も含めます。
 
 ## コンテキストの絞り込み
 
