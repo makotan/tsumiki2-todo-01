@@ -1,9 +1,9 @@
 ---
 function: 20261219-engage-filter
 title: 一覧の絞り込み
-status: accepted
+status: amended
 superseded_by: []
-amended_by: []
+amended_by: [20261219-engage-filter-projects]
 supersedes: []
 topic: [list, filter, context]
 summary: 状態ごとの一覧、NEXT のコンテキスト絞り込み、次の行動が無いプロジェクトの判定

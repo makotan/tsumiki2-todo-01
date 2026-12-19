@@ -1,9 +1,9 @@
 ---
 rule: 20261219-keymap
 title: キー操作の規則
-status: accepted
+status: amended
 superseded_by: []
-amended_by: []
+amended_by: [20261219-keymap-v2]
 supersedes: []
 topic: [keymap, keyboard]
 summary: 共通のキー割り当て。矢印・Enter・Esc に加え、C・P・Space・Backspace・S

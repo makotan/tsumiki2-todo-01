@@ -1,9 +1,9 @@
 ---
 screen: 20261219-config
 title: CONFIG 画面
-status: accepted
+status: amended
 superseded_by: []
-amended_by: []
+amended_by: [20261219-mouse-and-fields]
 supersedes: []
 topic: [config]
 summary: 音のオン/オフと、コンテキストの追加・名前の変更・削除をする画面

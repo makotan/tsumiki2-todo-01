@@ -1,9 +1,9 @@
 ---
 model: 20261219-item
 title: 項目(items)のモデル
-status: accepted
+status: amended
 superseded_by: []
-amended_by: []
+amended_by: [20261219-setting-exp-archived]
 supersedes: []
 topic: [item]
 summary: todo の 1 件を表すモデル。題・状態・所属・日付・並び順・完了日時などを持つ

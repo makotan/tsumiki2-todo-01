@@ -1,9 +1,9 @@
 ---
 screen: 20261219-main
 title: メイン画面
-status: accepted
+status: amended
 superseded_by: []
-amended_by: []
+amended_by: [20261219-row-commands, 20261219-mouse-and-fields]
 supersedes: []
 topic: [main, menu]
 summary: 右にコマンドの一覧、左に選んだ一覧のウィンドウ、下に情報の帯を持つ画面

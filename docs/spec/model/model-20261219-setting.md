@@ -1,9 +1,9 @@
 ---
 model: 20261219-setting
 title: 設定(settings)のモデル
-status: accepted
+status: amended
 superseded_by: []
-amended_by: []
+amended_by: [20261219-setting-exp-archived]
 supersedes: []
 topic: [setting]
 summary: アプリの設定を key と value で保存するモデル。音のオン/オフと最後のレビュー日時

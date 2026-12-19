@@ -1,9 +1,9 @@
 ---
 adr: 20261219-local-sqlite-rust
 title: ローカルの保存に Rust と SQLite を使う
-status: accepted
+status: amended
 superseded_by: []
-amended_by: []
+amended_by: [20261219-exp-archived-setting]
 supersedes: []
 topic: [storage]
 summary: Rust 側の rusqlite と tauri コマンドで保存し、一覧は全件を 1 回取って TS で絞り込む
