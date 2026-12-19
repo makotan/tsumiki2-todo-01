@@ -67,7 +67,7 @@ describe('TRASH の下段のプロジェクト', () => {
     const projRow = rows('TRASH')[1];
     await user.click(projRow);
     const dlg = await screen.findByRole('dialog', { name: 'Trash P' });
-    expect(within(dlg).getAllByRole('option').map((o) => o.textContent)).toEqual(['RESTORE', 'CANCEL']);
+    expect(within(dlg).getAllByRole('option').map((o) => o.textContent)).toEqual(['RESTORE', 'EMPTY ALL', 'CANCEL']);
     await user.click(within(dlg).getByRole('option', { name: 'RESTORE' }));
     await waitFor(() => expect(rowTitles('TRASH')).toEqual(['捨てた']));
     expect(backend.callsOf('update_project')[0].args).toEqual({ id: 't1', patch: { status: 'active' } });
@@ -78,7 +78,7 @@ describe('TRASH の下段のプロジェクト', () => {
     await user.click(menuItem('TRASH'));
     await user.keyboard('{ArrowDown}{Enter}');
     await screen.findByRole('dialog', { name: 'Trash P' });
-    await user.keyboard('{ArrowDown}{Enter}');
+    await user.keyboard('{ArrowDown}{ArrowDown}{Enter}');
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(backend.calls.filter((c) => c.cmd !== 'list_all')).toHaveLength(0);
     await user.keyboard('{ArrowUp}{Enter}');
@@ -91,5 +91,80 @@ describe('TRASH の下段のプロジェクト', () => {
     await user.click(menuItem('TRASH'));
     expect(rowTitles('TRASH')).toEqual(['Trash P']);
     expect(screen.queryByText('ゴミ箱は空です')).toBeNull();
+  });
+});
+
+// D23a: プロジェクトだけが残るゴミ箱も空にできる
+describe('TRASH のプロジェクトの行から EMPTY ALL(D23a)', () => {
+  const only = { projects: [project({ id: 't1', title: 'Trash P', status: 'trash', sortOrder: 4 })] };
+
+  it('キーボード: Enter → EMPTY ALL → 確認で empty_trash を呼び、プロジェクトが消える', async () => {
+    const { user, backend } = await renderApp(only);
+    await user.click(menuItem('TRASH'));
+    await user.keyboard('{Enter}');
+    await screen.findByRole('dialog', { name: 'Trash P' });
+    await user.keyboard('{ArrowDown}{Enter}');
+    const confirm = await screen.findByRole('alertdialog');
+    expect(backend.callsOf('empty_trash')).toHaveLength(0);
+    await user.click(within(confirm).getByRole('button', { name: 'EMPTY' }));
+    await waitFor(() => expect(backend.callsOf('empty_trash')).toHaveLength(1));
+    await waitFor(() => expect(rows('TRASH')).toHaveLength(0));
+  });
+
+  it('マウス: 行クリック → EMPTY ALL をクリック → 確認で EMPTY', async () => {
+    const { user, backend } = await renderApp(only);
+    await user.click(menuItem('TRASH'));
+    await user.click(rows('TRASH')[0]);
+    const dlg = await screen.findByRole('dialog', { name: 'Trash P' });
+    await user.click(within(dlg).getByRole('option', { name: 'EMPTY ALL' }));
+    const confirm = await screen.findByRole('alertdialog');
+    await user.click(within(confirm).getByRole('button', { name: 'EMPTY' }));
+    await waitFor(() => expect(backend.callsOf('empty_trash')).toHaveLength(1));
+    await waitFor(() => expect(rows('TRASH')).toHaveLength(0));
+  });
+});
+
+// D23b: メニューにフォーカスがあるとき、左の窓の行をクリックしたらフォーカスが左に移る
+describe('左の窓の行のクリックでフォーカスが移る(D23b)', () => {
+  const data = {
+    items: [item({ id: 'i1', title: 'I1', status: 'inbox' }), item({ id: 'i2', title: 'I2', status: 'inbox', sortOrder: 2 })],
+    projects: [project({ id: 'a', title: 'A', status: 'active', sortOrder: 1 }), project({ id: 'b', title: 'B', status: 'active', sortOrder: 2 })],
+  };
+
+  // メニューにフォーカスを戻すため、いったん入って Esc で出る
+  async function menuFocused(label: string) {
+    const r = await renderApp(data);
+    await r.user.click(menuItem(label));
+    await r.user.keyboard('{Escape}');
+    expect(list(label)).toHaveAttribute('data-focused', 'false');
+    return r;
+  }
+
+  const closeDialog = async (user: Awaited<ReturnType<typeof renderApp>>['user']) => {
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  };
+
+  it('INBOX', async () => {
+    const { user } = await menuFocused('INBOX');
+    await user.click(rows('INBOX')[1]);
+    await closeDialog(user);
+    await user.keyboard('{ArrowDown}');
+    expect(highlighted('INBOX')).toHaveTextContent('I2');
+  });
+
+  it('PROJECTS', async () => {
+    const { user } = await menuFocused('PROJECTS');
+    await user.click(rows('PROJECTS')[0]);
+    await closeDialog(user);
+    await user.keyboard('{ArrowDown}');
+    expect(highlighted('PROJECTS')).toHaveTextContent('B');
+  });
+
+  it('CONFIG', async () => {
+    const { user } = await menuFocused('CONFIG');
+    await user.click(rows('CONFIG')[0]);
+    await user.keyboard('{ArrowDown}');
+    expect(highlighted('CONFIG')).toHaveTextContent('+ NEW');
   });
 });

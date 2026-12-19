@@ -1,9 +1,9 @@
 ---
 screen: 20261219-row-commands
 title: 行の操作の窓
-status: accepted
+status: amended
 superseded_by: []
-amended_by: []
+amended_by: [20261219-trash-project-empty]
 supersedes: [20261219-main, 20261219-projects]
 topic: [menu, projects, trash]
 summary: TRASH と PROJECTS の行、DONE/TRASH の下段のプロジェクトの行で Enter を押すと命令の窓を開く。項目の行は詳細の窓のまま
