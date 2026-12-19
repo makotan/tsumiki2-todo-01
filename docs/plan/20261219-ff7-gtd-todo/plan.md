@@ -125,6 +125,20 @@ Rust 側は serde の `rename_all = "camelCase"` で、TS の型と名前を揃�
 | D13 | DONE と TRASH の並び | DONE は completed_at の新しい順、TRASH は sort_order 順(入れた順)。どちらも並べ替えの対象外 | 要望 15 の対象外。完了の履歴は新しい順が見やすい |
 | D14 | Esc | 手順(振り分け・REVIEW)の途中で Esc を押すと、1 つ前の質問・段階に戻る。最初の質問・段階で押すと手順を閉じる。閉じるまでに決めた振り分けは保存済み | 「Esc で一つ戻る」の具体化 |
 
+### 3.6 細部の決定 その 2(2026-12-19、Fable の承認で挙がった未決の点をメインが決定)
+
+| # | 項目 | 決定 | 理由 |
+|---|---|---|---|
+| D15 | `list_all` の settings とエラー | settings は key → value の対応(JSON のオブジェクト)。コマンドの拒否は、理由を表す日本語の文字列で返す | 画面は key で引くだけ。エラーはそのまま画面に出せる |
+| D16 | `empty_trash` の件数 | 消した項目の数だけを返す(プロジェクトは数えない) | 画面の表示に使うのは項目の数だけ |
+| D17 | ゴミ箱を空にしたときの EXP | `empty_trash` で消す項目のうち completed_at のあるものの数 × 10 を、setting `exp_archived`(整数の文字列、無ければ 0)に足してから消す。EXP の累計 = 10 × completed_at のある項目数 + exp_archived | 片付けで EXP が減ると、貯める楽しみ(要望 11)が損なわれる。保存する値は 1 つで済む |
+| D18 | プロジェクトの中の行動の一覧 | done と trash を除き、sort_order 順 | T4 の実装どおり |
+| D19 | 行の操作の窓(FF7 のアイテム画面の「つかう/いれかえ」に倣う) | 項目の一覧の行で Enter → 項目の詳細の窓。TRASH の行で Enter → 小さな命令の窓 [RESTORE / EMPTY ALL / CANCEL]。EMPTY ALL は確認の窓を出す。PROJECTS の行で Enter → [OPEN / RENAME / SOMEDAY・ACTIVE / DONE / TRASH / CANCEL]。PROJECTS には active を先に、someday を後に薄く出す。done のプロジェクトは DONE の下段に、trash のプロジェクトは TRASH の下段に出し、Enter → [RESTORE / CANCEL](active に戻す) | 操作の入口を「Enter で命令の窓」の 1 つの型に揃えると、覚えることが減り FF7 の感触も出る |
+| D20 | そのほかの画面の操作 | NEXT のコンテキストの絞り込みは ←/→ で ALL → 各コンテキストの順に切り替え、情報の帯に出す。INBOX の一覧の先頭に「▶ PROCESS INBOX」の行を置き、Enter かクリックで振り分けを始める(P と同じ)。マウスでは、情報の帯の「+ CAPTURE」で収集、行のチェックボックスで完了、詳細の窓の TRASH ボタンでゴミ箱に移す。CONFIG のコンテキストの一覧の末尾に「+ NEW」の行を置き、コンテキストの行で Enter → [RENAME / DELETE / CANCEL]。項目の詳細の窓は Tab / ⇧Tab で欄を移り、メモの欄の Enter は改行、⌘Enter か SAVE で保存、Esc は保存せずに閉じる | 計画 3.4 の「マウスでも同じことができる」「キーだけで全部」を具体化する |
+| D21 | 振り分けのプロジェクトの行き先 | 新しいプロジェクトを作り、元の項目の題を最初の行動の題に変えて next にし、そのプロジェクトに属させる。プロジェクト名の初期値は元の項目の題 | Inbox に何も残らず、項目が重複しない(T4 の提案と承認のとおり) |
+
+D17・D19・D20 で、承認済みの仕様に足りない点が出ます。仕様の引き直し(amended)は T5 と並行して T5d で行います。
+
 ## 4. 作業の分け方
 
 ブランチ:まとめのブランチ `feat/20261219-ff7-gtd-todo` から、タスクごとに `task/20261219-<slug>` を切る。worktree は `.claude/worktrees/<slug>` に置く。各タスクは確認に通ったら、まとめのブランチにマージして worktree を消す。最後に、まとめのブランチの取り込み方をユーザが選ぶ。
