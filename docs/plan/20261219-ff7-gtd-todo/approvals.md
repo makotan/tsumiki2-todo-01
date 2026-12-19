@@ -207,3 +207,50 @@ check.ts は、引き直す側の `supersedes` に引き直される文書の ID
 ### ユーザの判断が要る
 
 ありません。
+
+## ADR 20261219-exp-archived-setting の独立承認(Fable, 2026-12-19)
+
+T5d の承認で、承認する Fable が自分で書いて自分で承認した ADR を、別の Fable が突き合わせ直しました。
+書いた人の確認は信じず、計画 3.6 の D16・D17 と、有効な ADR・仕様を自分で読み直しています。
+
+### 判定
+
+承認します(2 点を直してから)。未解消の食い違いは残っていません。ユーザの判断が要る点はありません。
+
+### 確かめたこと
+
+| 点 | 結果 |
+|---|---|
+| Decision が D17 と同じか | 同じ。式、`exp_archived`(整数の文字列、無ければ 0)、足してから消す順が一致。足した決定は無い |
+| 概要の理由が D17 と同じか | 同じ(貯める楽しみが損なわれる、保存する値は 1 つ) |
+| 元の ADR の本文 | `git log -p` で確認。79ddf0c の変更は front matter の 2 行(status と amended_by)だけ |
+| 参照の双方向 | 新しい ADR の `supersedes` と、元の ADR の `amended_by` が対になっている。`check.ts` は ADR 4 本・仕様 31 本・躓き 1 本とも ok |
+| 書き方 | 概要は 6 文で、結論・理由・対象が単独で読める。です・ます調。経緯は概要のあとにある。summary は 80 字以内で概要と合う |
+
+### 矛盾の確認
+
+突き合わせた文書: ADR 3 本、仕様 11 本(topic: storage, EXP, trash, setting, command, item)
+
+| 相手 | 判定 | 中身 | 解消 |
+|---|---|---|---|
+| model-20261219-item(accepted、from: ai) | 矛盾 | 「EXP の導出」の節が「EXP は保存しません。件数から計算します」と定める。ADR と D17 は、消える分を `exp_archived` に保存する。ADR local-sqlite-rust と function-exp-atb の同じ文は引き直されたが、この文書だけ引き直されていなかった | 相手は `from: ai`。model-20261219-setting-exp-archived に引き直しの節を足し、`supersedes` に加えた。model-item は front matter だけ amended に変えた(本文は変更なし) |
+| ADR の Context ↔ ADR local-sqlite-rust | 前提のずれ | 「状態を増やさないために、EXP は項目から計算していました」と書くが、元の ADR はこの理由を書いていない。D17 にも無い | 「元の ADR は、EXP を保存せず、完了の件数から計算すると決めていました」と、元の ADR にある事実だけに直した |
+| ADR local-sqlite-rust(amended) | 整合 | 引き直すのは Decision の「EXP は保存せず」の 1 行だけ。SQLite・rusqlite・`list_all` の全件取得は変えない | |
+| function-20261219-exp-archived | 整合 | 式と手順が一致。「1 つのトランザクションでする」は仕様の側だけにあるが、「足してから消す」を守る条件で、ADR とぶつからない | |
+| model-20261219-setting-exp-archived ↔ model-20261219-setting | 整合 | `settings` 表の key、整数の文字列、無ければ 0 が一致 | |
+| rule-20261219-command-contract-v2 ↔ rule-20261219-command-contract | 整合 | `empty_trash` の内部の処理が一致。戻り値(D16)は ADR の対象外 | |
+| function-20261219-exp-atb(amended) | 整合 | 完了の取り消しで EXP が減る規則は、ADR の Consequences のとおり元のまま | |
+| function-20261219-trash-restore(amended)/ state-20261219-item-status | 整合 | ゴミ箱に移すだけでは `completed_at` を残す。取り消しで減る。どちらも ADR と合う | |
+| screen-20261219-main / screen-20261219-row-commands | 整合 | 情報の帯の「EXP の累計」と、EMPTY ALL が `empty_trash` を呼ぶ点は、式の中身に触れない | |
+| request-20261219-gtd-todo(from: user) | 整合 | 要望 11「完了で EXP が貯まり累計を表示」を変えない | |
+| ADR app-stack / reorder-dnd-kit | 整合 | | |
+
+### 直した点
+
+- ADR `20261219-exp-archived-setting`: Context の 1 行(上の表の 2 行目)
+- 仕様 `model-20261219-setting-exp-archived`: 項目のモデルの「EXP の導出」を引き直す節・経緯・概要の 1 文・関連を足し、`supersedes` に `20261219-item` を加えた
+- 仕様 `model-20261219-item`: front matter を `status: amended`、`amended_by: [20261219-setting-exp-archived]` にした
+
+### メインの判断が要る
+
+- `model-20261219-setting-exp-archived` に足した引き直しの節は、承認した Fable が自分で書きました。内容は D17 の式と、元の文書に残る点の確認だけです。見直すかはメインが決めます
