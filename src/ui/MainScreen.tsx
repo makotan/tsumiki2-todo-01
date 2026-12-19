@@ -5,6 +5,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import type { KeyAction } from '../domain/keymap';
 import { totalExp } from '../domain/exp';
 import { selectView } from '../domain/lists';
+import { isOverdueForReview } from '../domain/review';
 import { swap } from '../domain/reorder';
 import type { View } from '../domain/types';
 import { CaptureDialog } from './CaptureDialog';
@@ -262,6 +263,7 @@ export function MainScreen() {
       <InfoBar
         exp={totalExp(data.items, data.settings)}
         lastReview={lastReview}
+        overdue={isOverdueForReview(data.settings.last_review_at, new Date())}
         contextName={data.contexts.find((c) => c.id === filter)?.name ?? null}
         onCycleContext={() => cycleContext(1)}
         onCapture={() => setCaptureOpen(true)}
