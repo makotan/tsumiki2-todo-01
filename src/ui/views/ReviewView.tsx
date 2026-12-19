@@ -22,6 +22,7 @@ export function ReviewView({ focused, onExit }: ViewProps) {
   const [busy, setBusy] = useState(false);
   const step = REVIEW_STEPS[stepId - 1];
   const last = stepId === REVIEW_STEPS.length;
+  const cursorState = focused ? 'active' : 'inactive';
   const overdue = isOverdueForReview(data.settings.last_review_at, new Date());
 
   const forward = () => {
@@ -75,46 +76,50 @@ export function ReviewView({ focused, onExit }: ViewProps) {
   return (
     <Window role="region" aria-label="REVIEW" className="ql-list-window ql-review" data-focused={focused}>
       <p className="mako-window-title">REVIEW</p>
-      {overdue && <p className="ql-overdue">REVIEW OVERDUE</p>}
-      <p className="ql-review-step">
-        <span className="ql-info-label">STEP {stepId}/{REVIEW_STEPS.length}</span> {step.title}
-      </p>
+      {/* 長い段階(段階 2)は中身だけを流し、ボタンの列は窓の下に見えたままにする */}
+      <div className="ql-review-body">
+        {overdue && <p className="ql-overdue">REVIEW OVERDUE</p>}
+        <p className="ql-review-step">
+          <span className="ql-info-label">STEP {stepId}/{REVIEW_STEPS.length}</span> {step.title}
+        </p>
 
-      {step.views.includes('inbox') && (
-        <>
-          <p>INBOX <span data-testid="inbox-count">{selectView(data, 'inbox').length}</span> 件</p>
-          <Titles name="INBOX" items={selectView(data, 'inbox')} />
-        </>
-      )}
-      {step.views.includes('calendar') && (
-        <Titles name="CALENDAR" items={selectView(data, 'calendar')} extra={(i) => i.date} />
-      )}
-      {step.views.includes('projects') && (
-        <Section name="PROJECTS">
-          {projectsWithStatus(data).map((p) => (
-            <li key={p.id}>
-              {p.title}
-              {p.noNextAction && <span className="ql-no-next"> NO NEXT ACTION</span>}
-            </li>
-          ))}
-        </Section>
-      )}
-      {step.views.includes('next') && <Titles name="NEXT" items={selectView(data, 'next')} />}
-      {step.views.includes('waiting') && (
-        <Titles name="WAITING" items={selectView(data, 'waiting')} extra={(i) => i.waitingFor && `→ ${i.waitingFor}`} />
-      )}
-      {step.views.includes('someday') && <Titles name="SOMEDAY" items={selectView(data, 'someday')} />}
+        {step.views.includes('inbox') && (
+          <>
+            <p>INBOX <span data-testid="inbox-count">{selectView(data, 'inbox').length}</span> 件</p>
+            <Titles name="INBOX" items={selectView(data, 'inbox')} />
+          </>
+        )}
+        {step.views.includes('calendar') && (
+          <Titles name="CALENDAR" items={selectView(data, 'calendar')} extra={(i) => i.date} />
+        )}
+        {step.views.includes('projects') && (
+          <Section name="PROJECTS">
+            {projectsWithStatus(data).map((p) => (
+              <li key={p.id}>
+                {p.title}
+                {p.noNextAction && <span className="ql-no-next"> NO NEXT ACTION</span>}
+              </li>
+            ))}
+          </Section>
+        )}
+        {step.views.includes('next') && <Titles name="NEXT" items={selectView(data, 'next')} />}
+        {step.views.includes('waiting') && (
+          <Titles name="WAITING" items={selectView(data, 'waiting')} extra={(i) => i.waitingFor && `→ ${i.waitingFor}`} />
+        )}
+        {step.views.includes('someday') && <Titles name="SOMEDAY" items={selectView(data, 'someday')} />}
 
-      {error && <p role="alert" className="ql-error">{error}</p>}
-      <div className="ql-buttons">
+        {error && <p role="alert" className="ql-error">{error}</p>}
+      </div>
+      {/* Enter で押されるボタン(NEXT ▶ / COMPLETE)に手のカーソル。フォーカスが無ければ止めて薄くする */}
+      <div role="group" aria-label="REVIEW BUTTONS" className="ql-buttons ql-review-buttons">
         {step.capture && (
           <Button size="sm" onMouseDown={keepFocus} onClick={() => setCaptureOpen(true)}>+ CAPTURE</Button>
         )}
-        <Button variant="ghost" size="sm" onMouseDown={keepFocus} onClick={backward}>◀ BACK</Button>
+        <Button size="sm" onMouseDown={keepFocus} onClick={backward}>◀ BACK</Button>
         {last ? (
-          <Button size="sm" onMouseDown={keepFocus} onClick={() => void complete()}>COMPLETE</Button>
+          <Button size="sm" data-cursor={cursorState} onMouseDown={keepFocus} onClick={() => void complete()}>COMPLETE</Button>
         ) : (
-          <Button size="sm" onMouseDown={keepFocus} onClick={forward}>NEXT ▶</Button>
+          <Button size="sm" data-cursor={cursorState} onMouseDown={keepFocus} onClick={forward}>NEXT ▶</Button>
         )}
       </div>
       <CaptureDialog open={captureOpen} onClose={() => setCaptureOpen(false)} />

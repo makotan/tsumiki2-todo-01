@@ -107,6 +107,25 @@ describe('REVIEW:段階の案内', () => {
   });
 });
 
+describe('REVIEW:ボタンの列(T7f)', () => {
+  it('Enter で押されるボタン(NEXT ▶ / COMPLETE)に手のカーソル。BACK も同じ形のボタン', async () => {
+    const { user } = await renderApp(seed);
+    await enter(user);
+    const buttons = () => within(screen.getByRole('group', { name: 'REVIEW BUTTONS' }));
+    expect(buttons().getByRole('button', { name: 'NEXT ▶' })).toHaveAttribute('data-cursor', 'active');
+    expect(buttons().getByRole('button', { name: '◀ BACK' })).not.toHaveAttribute('data-cursor');
+    // BACK だけ形の違う(枠の無い)ボタンにしない
+    const variant = (name: string) => buttons().getByRole('button', { name }).className.replace(/\s*mako-button--sm/, '');
+    expect(variant('◀ BACK')).toBe(variant('NEXT ▶'));
+    await user.keyboard('{Enter}{Enter}');
+    expect(buttons().getByRole('button', { name: 'COMPLETE' })).toHaveAttribute('data-cursor', 'active');
+    // メニューに戻ると、手は止めて薄くする
+    await user.keyboard('{Escape}{Escape}{Escape}');
+    expect(screen.queryByRole('region', { name: 'REVIEW' })).toBeInTheDocument();
+    expect(buttons().getByRole('button', { name: 'NEXT ▶' })).toHaveAttribute('data-cursor', 'inactive');
+  });
+});
+
 describe('REVIEW:COMPLETE', () => {
   it('段階 3 の Enter で last_review_at に今の ISO 日時を保存し、情報の帯に日付を出してメニューに戻る', async () => {
     const { user, backend } = await renderApp({ ...seed, settings: {} });

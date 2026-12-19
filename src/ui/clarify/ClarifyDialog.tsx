@@ -252,7 +252,7 @@ function ClarifyItem({ item, escape, onClose }: { item: Item; escape: EscapeRef;
       {error && <p role="alert" className="ql-error">{error}</p>}
       <div className="ql-buttons">
         {out && <Button onClick={submit}>OK</Button>}
-        <Button variant="ghost" onClick={goBack}>BACK</Button>
+        <Button onClick={goBack}>BACK</Button>
       </div>
     </div>
   );
