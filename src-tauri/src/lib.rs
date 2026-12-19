@@ -1,3 +1,5 @@
+pub mod db;
+
 pub const APP_NAME: &str = "QUESTLOG";
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
