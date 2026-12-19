@@ -85,7 +85,7 @@ src-tauri/
 | `update_item` | `{ id, patch }`(title/notes/status/projectId/contextId/waitingFor/date) | `Item` | `calendar` は date 必須。`done` にすると completed_at を入れる。`trash` にすると trashed_from を入れる。status が変わったら移動先の末尾に並ぶ |
 | `restore_item` | `{ id }` | `Item` | trash から trashed_from に戻す(無ければ inbox) |
 | `empty_trash` | なし | `number`(消した件数) | |
-| `reorder_items` | `{ ids }` | なし | 配列の順に sort_order を 0 から振る |
+| `reorder_items` | `{ ids }` | なし | 3.5 の D9 のとおり、渡された項目の sort_order を配列の順に割り当て直す |
 | `create_project` / `update_project` / `reorder_projects` | items と同様 | `Project` | プロジェクトを `trash` にしても行動は消さない |
 | `create_context` / `rename_context` / `delete_context` | `{ name }` / `{ id, name }` / `{ id }` | `Context` / なし | 削除すると、その印が付いた項目の context_id を NULL にする |
 | `set_setting` | `{ key, value }` | なし | |
@@ -105,6 +105,25 @@ Rust 側は serde の `rename_all = "camelCase"` で、TS の型と名前を揃�
 - **ATB**:date があり今日から 7 日以内の項目に ATB ゲージを出す(7 日前 0% → 当日 100%、過ぎたら満タンで赤)
 
 キー操作の共通の規則:↑↓←→ で移動、Enter で決定、Esc で一つ戻る。どの画面も、マウスのクリックでも同じことができる。
+
+### 3.5 細部の決定(2026-12-19、T2 の指摘を受けてメインが決定。3.3 より優先)
+
+| # | 項目 | 決定 | 理由 |
+|---|---|---|---|
+| D1 | 振り分けで「行動が要らない」とき | 「取っておくか」を続けて聞き、Yes なら SOMEDAY、No なら TRASH | 資料置き場が無いので、行き先は 2 つで足りる |
+| D2 | `sound_enabled` が無いとき | `true`(鳴らす) | 要望 10 の FF7 の感触を初回から出す |
+| D3 | 状態の遷移 | 進行中の 5 状態(inbox / next / waiting / someday / calendar)の間は自由に移せる。done からは next(完了の取り消し)と trash へ。trash からは restore だけ | 押し間違えた完了を戻せるようにする |
+| D4 | 完了の取り消し | done → next で completed_at を NULL に戻す(EXP も減る) | 誤操作で EXP が増えたままにならないようにする。ゴミ箱に移すときは completed_at を残す |
+| D5 | waiting から出るときの waiting_for | 値を残す(消さない) | 何もしないのが最小。戻したときに再入力が要らない |
+| D6 | waiting_for の必須 | コマンドでは必須にしない。振り分けの手順で聞く | 規則を増やさない |
+| D7 | ATB の対象 | done / trash 以外で date がある項目。7 日前 0% から当日 100% まで日ごとに等間隔 | 計画 3.4 の具体化 |
+| D8 | NEXT とプロジェクト | NEXT にはプロジェクトの行動(status = next)も含む。「次の行動が無いプロジェクト」は active で status = next の項目が 0 件のもの | GTD の次の行動の一覧は 1 つにまとめるのが原則 |
+| D9 | `reorder_items` / `reorder_projects` | 渡された id の項目が今持っている sort_order の値を昇順に並べ、配列の順に割り当て直す。渡されていない項目は変えない | 絞り込んだ一覧やプロジェクト内で並べ替えても、他の一覧の順序が崩れない |
+| D10 | `empty_trash` | trash の項目と trash のプロジェクトを消す。消したプロジェクトに属していた項目は project_id を NULL にする | ゴミ箱を空にしたらプロジェクトも消えるのが自然 |
+| D11 | プロジェクトの復元 | `update_project` で status を戻す。専用のコマンドは作らない | コマンドを増やさない |
+| D12 | `reorder_projects` の戻り値 | なし | `reorder_items` と揃える |
+| D13 | DONE と TRASH の並び | DONE は completed_at の新しい順、TRASH は sort_order 順(入れた順)。どちらも並べ替えの対象外 | 要望 15 の対象外。完了の履歴は新しい順が見やすい |
+| D14 | Esc | 手順(振り分け・REVIEW)の途中で Esc を押すと、1 つ前の質問・段階に戻る。最初の質問・段階で押すと手順を閉じる。閉じるまでに決めた振り分けは保存済み | 「Esc で一つ戻る」の具体化 |
 
 ## 4. 作業の分け方
 
