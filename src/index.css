@@ -22,3 +22,33 @@ body {
   box-sizing: border-box;
   padding: 16px;
 }
+
+/* ---- メイン画面の配置(見た目は materia-ui のクラスと変数に任せ、ここは並べ方だけ) ---- */
+.ql-main {
+  display: grid;
+  grid-template-columns: 1fr 220px;
+  grid-template-rows: auto 1fr auto auto;
+  grid-template-areas: "help help" "left menu" "notice notice" "info info";
+  gap: 8px;
+  height: calc(100vh - 32px);
+}
+.ql-help { grid-area: help; }
+.ql-left { grid-area: left; min-height: 0; display: flex; flex-direction: column; }
+.ql-left > .mako-window { flex: 1; overflow: auto; }
+.ql-menu { grid-area: menu; }
+.ql-notice { grid-area: notice; }
+.ql-info { grid-area: info; display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+.ql-info-label { color: var(--mako-ink-label); }
+.ql-app-name { margin: 0 0 8px; color: var(--mako-ink-label); }
+
+.ql-row { display: flex; gap: 12px; align-items: center; touch-action: none; }
+.ql-row .row-title { flex: 1; }
+.ql-row .row-ctx, .ql-row .row-date, .ql-row .row-waiting { color: var(--mako-ink-muted); }
+.ql-row[data-dragging="true"] { opacity: 0.6; }
+.ql-atb { width: 96px; }
+.atb-overdue .mako-gauge-fill--atb { background: var(--mako-ink-red); }
+.ql-empty { color: var(--mako-ink-muted); }
+.ql-error { color: var(--mako-ink-red); }
+
+.ql-fields { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; align-items: center; }
+.ql-buttons { display: flex; gap: 12px; margin-top: 12px; }

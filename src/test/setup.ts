@@ -19,6 +19,11 @@ HTMLElement.prototype.showPopover ??= function () {};
 HTMLElement.prototype.hidePopover ??= function () {};
 Element.prototype.getAnimations ??= () => [];
 Element.prototype.scrollIntoView ??= function () {};
+// jsdom には配置が無く、checkVisibility / getClientRects が「見えない」を返す。
+// @ui-sdk の窓のフォーカスの閉じ込めが Tab の行き先を見つけられず、Tab が窓そのものに戻ってしまう
+Element.prototype.checkVisibility = function (this: Element) {
+  return !this.closest('[hidden]');
+};
 window.matchMedia ??= ((query: string) => ({
   matches: false, media: query, onchange: null,
   addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {},
