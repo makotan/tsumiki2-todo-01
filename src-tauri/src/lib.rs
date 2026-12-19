@@ -1,4 +1,5 @@
 pub mod db;
+pub mod repo;
 
 pub const APP_NAME: &str = "QUESTLOG";
 
