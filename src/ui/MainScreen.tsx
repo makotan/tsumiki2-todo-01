@@ -46,6 +46,7 @@ export function MainScreen() {
   const [clarifyOpen, setClarifyOpen] = useState(false);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [trashFor, setTrashFor] = useState<string | null>(null);
+  const [restoreProject, setRestoreProject] = useState<string | null>(null);
   const [confirmEmpty, setConfirmEmpty] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const viewKeys = useRef<ViewKeyHandler | null>(null);
@@ -55,7 +56,11 @@ export function MainScreen() {
   const items = isItemView(view) ? selectView(data, view, { contextId: view === 'next' ? filter : null }) : [];
   const processRow = view === 'inbox';
   const offset = processRow ? 1 : 0;
-  const rowCount = items.length + offset;
+  // D19: DONE / TRASH の下段のプロジェクト(sort_order 順)
+  const lowerProjects = view === 'done' || view === 'trash'
+    ? data.projects.filter((p) => p.status === view).sort((a, b) => a.sortOrder - b.sortOrder)
+    : [];
+  const rowCount = items.length + offset + lowerProjects.length;
   const cur = Math.max(0, Math.min(cursor, rowCount - 1));
   const itemAt = (i: number) => items[i - offset];
 
@@ -110,6 +115,12 @@ export function MainScreen() {
       return;
     }
     if (processRow && i === 0) return openClarify();
+    const lower = lowerProjects[i - offset - items.length];
+    if (lower) {
+      sfx.confirm();
+      setRestoreProject(lower.id);
+      return;
+    }
     if (!target) return;
     sfx.confirm();
     if (view === 'trash') setTrashFor(target.id);
@@ -219,7 +230,9 @@ export function MainScreen() {
             completable={COMPLETABLE.includes(view)}
             contexts={data.contexts}
             today={todayString()}
-            emptyText={EMPTY_TEXT[view]}
+            emptyText={lowerProjects.length > 0 ? '' : EMPTY_TEXT[view]}
+            extraRows={lowerProjects}
+            extraLabel="PROJECTS"
             onRowClick={confirmAt}
             onComplete={complete}
             onReorder={(ids) => run(store.reorderItems(ids))}
@@ -285,6 +298,21 @@ export function MainScreen() {
             if (v === 'empty') setConfirmEmpty(true);
           }}
           onClose={() => setTrashFor(null)}
+        />
+      )}
+      {restoreProject && (
+        <CommandWindow
+          title={data.projects.find((p) => p.id === restoreProject)?.title ?? 'PROJECT'}
+          commands={[
+            { value: 'restore', label: 'RESTORE' },
+            { value: 'cancel', label: 'CANCEL' },
+          ]}
+          onSelect={(v) => {
+            const id = restoreProject;
+            setRestoreProject(null);
+            if (v === 'restore') void run(store.updateProject(id, { status: 'active' }));
+          }}
+          onClose={() => setRestoreProject(null)}
         />
       )}
       <EmptyTrashConfirm
