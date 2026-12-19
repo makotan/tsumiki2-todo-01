@@ -1,9 +1,44 @@
-/* materia-ui のピクセルフォントを先頭に残し、日本語はシステムのフォントへ落とす */
+/*
+ * フォント(要件 12):英字はピクセルフォント、日本語は読めるフォントでそろえる。
+ * Reactor7 は仮名の字形を持つので、そのまま並べると仮名だけピクセルフォント(小さい)・
+ * 漢字は Hiragino(大きい)になり、大きさがばらつく。そこで英字の範囲だけ(unicode-range)の
+ * 別名を作り、それ以外(仮名・漢字・全角の記号)はすべて "QL JP" に落とす。
+ * "QL JP" は size-adjust で英字のピクセルフォントの見た目の大きさに寄せる。
+ */
+@font-face {
+  font-family: "QL Latin";
+  src: url("../node_modules/@bruceblay/materia-ui/dist/fonts/Reactor7.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+0000-024F, U+2000-206F, U+2190-21FF, U+25A0-25FF;
+}
+@font-face {
+  font-family: "QL Pixel";
+  src: url("../node_modules/@bruceblay/materia-ui/dist/fonts/silkscreen-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+0000-024F, U+2000-206F, U+2190-21FF, U+25A0-25FF;
+}
+@font-face {
+  font-family: "QL JP";
+  src: local("HiraginoSans-W4"), local("Hiragino Sans W4"), local("HiraKakuProN-W3"),
+    local("Hiragino Kaku Gothic ProN W3");
+  font-weight: 400;
+  size-adjust: 68%;
+}
+@font-face {
+  font-family: "QL JP";
+  src: local("HiraginoSans-W6"), local("Hiragino Sans W6"), local("HiraKakuProN-W6"),
+    local("Hiragino Kaku Gothic ProN W6");
+  font-weight: 700;
+  size-adjust: 68%;
+}
+
 :root {
-  --mako-font: "Reactor7", "Reactor7 Fallback", "Hiragino Sans",
-    "Hiragino Kaku Gothic ProN", sans-serif;
-  --mako-font-pixel: "Mako Pixel", "Silkscreen", "Hiragino Sans",
-    "Hiragino Kaku Gothic ProN", sans-serif;
+  --mako-font: "QL Latin", "QL JP", "Reactor7 Fallback", "Hiragino Sans", sans-serif;
+  --mako-font-pixel: "QL Pixel", "QL JP", "Hiragino Sans", sans-serif;
 }
 
 html,
