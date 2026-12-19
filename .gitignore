@@ -1,0 +1,17 @@
+# tsumiki2 の生成物(索引)
+docs/adr/index.md
+docs/spec/**/index.md
+docs/pitfalls/index.md
+docs/design/*/dist/
+
+# 作業用 worktree とローカル設定
+.claude/worktrees/
+.claude/settings.local.json
+
+# ビルド成果物・依存
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+*.log
+.DS_Store
