@@ -693,3 +693,61 @@ fn list_items_is_in_sort_order() {
         .collect();
     assert_eq!(titles, ["b", "a"]);
 }
+
+// ----- empty_trash: D16(項目だけを数える)と D17(exp_archived) -----
+
+fn exp_archived(conn: &Connection) -> Option<String> {
+    conn.query_row(
+        "SELECT value FROM settings WHERE key = 'exp_archived'",
+        [],
+        |r| r.get(0),
+    )
+    .optional()
+    .unwrap()
+}
+
+fn trash_done(conn: &Connection) {
+    let it = mk(conn, "done");
+    set_status(conn, &it.id, Done).unwrap();
+    set_status(conn, &it.id, Trash).unwrap();
+}
+
+#[test]
+fn empty_trash_counts_items_only_not_projects() {
+    let c = conn();
+    raw_project(&c, "p1", "trash");
+    raw_project(&c, "p2", "trash");
+    let a = mk(&c, "a");
+    set_status(&c, &a.id, Trash).unwrap();
+    assert_eq!(empty_trash(&c).unwrap(), 1);
+}
+
+#[test]
+fn empty_trash_archives_exp_of_completed_items() {
+    let c = conn();
+    trash_done(&c);
+    trash_done(&c);
+    let plain = mk(&c, "not completed");
+    set_status(&c, &plain.id, Trash).unwrap();
+    // ゴミ箱に無い完了の項目は数えない
+    let kept = mk(&c, "kept done");
+    set_status(&c, &kept.id, Done).unwrap();
+
+    assert_eq!(exp_archived(&c), None);
+    assert_eq!(empty_trash(&c).unwrap(), 3);
+    assert_eq!(exp_archived(&c).as_deref(), Some("20"));
+
+    // 既にある値に足す
+    trash_done(&c);
+    empty_trash(&c).unwrap();
+    assert_eq!(exp_archived(&c).as_deref(), Some("30"));
+}
+
+#[test]
+fn empty_trash_without_completed_items_keeps_exp_archived() {
+    let c = conn();
+    let a = mk(&c, "a");
+    set_status(&c, &a.id, Trash).unwrap();
+    empty_trash(&c).unwrap();
+    assert_eq!(exp_archived(&c), None);
+}

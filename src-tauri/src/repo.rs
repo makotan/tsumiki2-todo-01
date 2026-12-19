@@ -10,15 +10,16 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
-    #[error("validation: {0}")]
+    /// 入力の誤り。メッセージは日本語(D15)
+    #[error("{0}")]
     Validation(String),
-    #[error("not found: {0}")]
+    #[error("見つかりません: {0}")]
     NotFound(String),
-    #[error("invalid transition: {from} -> {to}")]
+    #[error("その状態には移せません: {from} → {to}")]
     InvalidTransition { from: String, to: String },
-    #[error("database: {0}")]
+    #[error("データベースのエラーです: {0}")]
     Db(#[from] rusqlite::Error),
-    #[error("internal: {0}")]
+    #[error("内部のエラーです: {0}")]
     Internal(String),
 }
 
@@ -67,7 +68,7 @@ impl ItemStatus {
             "calendar" => Self::Calendar,
             "done" => Self::Done,
             "trash" => Self::Trash,
-            _ => return Err(Error::Validation(format!("unknown item status: {s}"))),
+            _ => return Err(Error::Validation(format!("項目の状態が不明です: {s}"))),
         })
     }
 
@@ -102,7 +103,11 @@ impl ProjectStatus {
             "someday" => Self::Someday,
             "done" => Self::Done,
             "trash" => Self::Trash,
-            _ => return Err(Error::Validation(format!("unknown project status: {s}"))),
+            _ => {
+                return Err(Error::Validation(format!(
+                    "プロジェクトの状態が不明です: {s}"
+                )));
+            }
         })
     }
 }
@@ -213,6 +218,50 @@ pub struct IdsInput {
     pub ids: Vec<String>,
 }
 
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct CreateProjectInput {
+    pub title: String,
+    #[serde(default)]
+    pub status: Option<ProjectStatus>,
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ProjectPatch {
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub status: Option<ProjectStatus>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct UpdateProjectInput {
+    pub id: String,
+    pub patch: ProjectPatch,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct NameInput {
+    pub name: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct RenameContextInput {
+    pub id: String,
+    pub name: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct SettingInput {
+    pub key: String,
+    pub value: String,
+}
+
 // ---------- 共通 ----------
 
 fn now() -> String {
@@ -251,7 +300,7 @@ sql_enum!(ProjectStatus);
 fn valid_title(title: &str) -> Result<String> {
     let t = title.trim();
     if t.is_empty() {
-        return Err(Error::Validation("title must not be empty".into()));
+        return Err(Error::Validation("題を入力してください".into()));
     }
     Ok(t.to_string())
 }
@@ -264,7 +313,7 @@ fn valid_date(date: &str) -> Result<()> {
         Ok(())
     } else {
         Err(Error::Validation(format!(
-            "date must be YYYY-MM-DD: {date}"
+            "日付は YYYY-MM-DD で、実在する日にしてください: {date}"
         )))
     }
 }
@@ -292,7 +341,7 @@ fn next_order(conn: &Connection, table: &'static str) -> Result<i64> {
 fn reorder(conn: &Connection, table: &'static str, ids: &[String]) -> Result<()> {
     let mut seen = std::collections::HashSet::new();
     if let Some(dup) = ids.iter().find(|id| !seen.insert(id.as_str())) {
-        return Err(Error::Validation(format!("duplicate id: {dup}")));
+        return Err(Error::Validation(format!("同じ id が 2 回あります: {dup}")));
     }
     let tx = conn.unchecked_transaction()?;
     let mut slots = Vec::with_capacity(ids.len());
@@ -381,7 +430,9 @@ fn save_item(conn: &Connection, it: &Item) -> Result<()> {
 
 fn require_calendar_date(it: &Item) -> Result<()> {
     if it.status == ItemStatus::Calendar && it.date.is_none() {
-        return Err(Error::Validation("calendar requires a date".into()));
+        return Err(Error::Validation(
+            "日付指定(calendar)には日付が要ります".into(),
+        ));
     }
     Ok(())
 }
@@ -390,7 +441,7 @@ pub fn create_item(conn: &Connection, input: CreateItemInput) -> Result<Item> {
     let status = input.status.unwrap_or(ItemStatus::Inbox);
     if !status.is_active() {
         return Err(Error::Validation(format!(
-            "cannot create an item as {}",
+            "{} の状態では作れません",
             status.as_str()
         )));
     }
@@ -519,9 +570,38 @@ pub fn restore_item(conn: &Connection, input: IdInput) -> Result<Item> {
     Ok(it)
 }
 
-/// D10:ゴミ箱の項目とプロジェクトを消す。消した項目の数を返す。
+/// 完了 1 件あたりの EXP。
+const EXP_PER_DONE: i64 = 10;
+
+/// D10:ゴミ箱の項目とプロジェクトを消す。D16:消した項目の数だけを返す。
+/// D17:消す項目のうち完了済みのものの EXP を、消す前に `exp_archived` へ足す。
 pub fn empty_trash(conn: &Connection) -> Result<usize> {
     let tx = conn.unchecked_transaction()?;
+    let completed: i64 = tx.query_row(
+        "SELECT COUNT(*) FROM items WHERE status = 'trash' AND completed_at IS NOT NULL",
+        [],
+        |r| r.get(0),
+    )?;
+    if completed > 0 {
+        let before: Option<String> = tx
+            .query_row(
+                "SELECT value FROM settings WHERE key = 'exp_archived'",
+                [],
+                |r| r.get(0),
+            )
+            .optional()?;
+        let before: i64 = match before {
+            Some(v) => v
+                .parse()
+                .map_err(|_| Error::Internal(format!("exp_archived が整数ではありません: {v}")))?,
+            None => 0,
+        };
+        upsert_setting(
+            &tx,
+            "exp_archived",
+            &(before + completed * EXP_PER_DONE).to_string(),
+        )?;
+    }
     let n = tx.execute("DELETE FROM items WHERE status = 'trash'", [])?;
     tx.execute(
         "UPDATE items SET project_id = NULL
@@ -537,5 +617,206 @@ pub fn reorder_items(conn: &Connection, input: IdsInput) -> Result<()> {
     reorder(conn, "items", &input.ids)
 }
 
+// ---------- projects ----------
+
+const PROJECT_COLS: &str = "id, title, status, sort_order, created_at";
+
+fn project_from_row(r: &Row) -> rusqlite::Result<Project> {
+    Ok(Project {
+        id: r.get(0)?,
+        title: r.get(1)?,
+        status: r.get(2)?,
+        sort_order: r.get(3)?,
+        created_at: r.get(4)?,
+    })
+}
+
+pub fn get_project(conn: &Connection, id: &str) -> Result<Project> {
+    conn.query_row(
+        &format!("SELECT {PROJECT_COLS} FROM projects WHERE id = ?1"),
+        [id],
+        project_from_row,
+    )
+    .optional()?
+    .ok_or_else(|| Error::NotFound(format!("projects {id}")))
+}
+
+pub fn list_projects(conn: &Connection) -> Result<Vec<Project>> {
+    let mut stmt = conn.prepare(&format!(
+        "SELECT {PROJECT_COLS} FROM projects ORDER BY sort_order, rowid"
+    ))?;
+    let rows = stmt.query_map([], project_from_row)?;
+    Ok(rows.collect::<rusqlite::Result<_>>()?)
+}
+
+pub fn create_project(conn: &Connection, input: CreateProjectInput) -> Result<Project> {
+    let status = input.status.unwrap_or(ProjectStatus::Active);
+    if !matches!(status, ProjectStatus::Active | ProjectStatus::Someday) {
+        return Err(Error::Validation(format!(
+            "{} の状態では作れません",
+            status.as_str()
+        )));
+    }
+    let p = Project {
+        id: new_id(),
+        title: valid_title(&input.title)?,
+        status,
+        sort_order: next_order(conn, "projects")?,
+        created_at: now(),
+    };
+    conn.execute(
+        &format!("INSERT INTO projects ({PROJECT_COLS}) VALUES (?1, ?2, ?3, ?4, ?5)"),
+        rusqlite::params![p.id, p.title, p.status, p.sort_order, p.created_at],
+    )?;
+    Ok(p)
+}
+
+/// 状態は自由に移せる(D11:trash から戻すのもこれで行う)。
+/// trash にしても属する項目には触らない。状態が変わったら末尾に並ぶ。
+pub fn update_project(conn: &Connection, input: UpdateProjectInput) -> Result<Project> {
+    let mut p = get_project(conn, &input.id)?;
+    if let Some(t) = &input.patch.title {
+        p.title = valid_title(t)?;
+    }
+    if let Some(to) = input.patch.status
+        && to != p.status
+    {
+        p.status = to;
+        p.sort_order = next_order(conn, "projects")?;
+    }
+    conn.execute(
+        "UPDATE projects SET title = ?2, status = ?3, sort_order = ?4 WHERE id = ?1",
+        rusqlite::params![p.id, p.title, p.status, p.sort_order],
+    )?;
+    Ok(p)
+}
+
+pub fn reorder_projects(conn: &Connection, input: IdsInput) -> Result<()> {
+    reorder(conn, "projects", &input.ids)
+}
+
+// ---------- contexts ----------
+
+pub fn list_contexts(conn: &Connection) -> Result<Vec<Context>> {
+    let mut stmt = conn.prepare("SELECT id, name FROM contexts ORDER BY rowid")?;
+    let rows = stmt.query_map([], |r| {
+        Ok(Context {
+            id: r.get(0)?,
+            name: r.get(1)?,
+        })
+    })?;
+    Ok(rows.collect::<rusqlite::Result<_>>()?)
+}
+
+/// 前後の空白を除いて 1 文字以上、他の印と重ならないこと。
+fn valid_context_name(conn: &Connection, name: &str, except_id: Option<&str>) -> Result<String> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err(Error::Validation(
+            "コンテキストの名前を入力してください".into(),
+        ));
+    }
+    let taken = conn
+        .query_row(
+            "SELECT 1 FROM contexts WHERE name = ?1 AND id IS NOT ?2",
+            (name, except_id),
+            |_| Ok(()),
+        )
+        .optional()?;
+    if taken.is_some() {
+        return Err(Error::Validation(format!(
+            "同じ名前のコンテキストがあります: {name}"
+        )));
+    }
+    Ok(name.to_string())
+}
+
+pub fn create_context(conn: &Connection, input: NameInput) -> Result<Context> {
+    let ctx = Context {
+        id: new_id(),
+        name: valid_context_name(conn, &input.name, None)?,
+    };
+    conn.execute(
+        "INSERT INTO contexts (id, name) VALUES (?1, ?2)",
+        (&ctx.id, &ctx.name),
+    )?;
+    Ok(ctx)
+}
+
+pub fn rename_context(conn: &Connection, input: RenameContextInput) -> Result<Context> {
+    exists(conn, "contexts", &input.id)?;
+    let name = valid_context_name(conn, &input.name, Some(&input.id))?;
+    conn.execute(
+        "UPDATE contexts SET name = ?2 WHERE id = ?1",
+        (&input.id, &name),
+    )?;
+    Ok(Context { id: input.id, name })
+}
+
+/// 消すと、その印が付いた項目の context_id を NULL にする。
+pub fn delete_context(conn: &Connection, input: IdInput) -> Result<()> {
+    exists(conn, "contexts", &input.id)?;
+    let tx = conn.unchecked_transaction()?;
+    tx.execute(
+        "UPDATE items SET context_id = NULL WHERE context_id = ?1",
+        [&input.id],
+    )?;
+    tx.execute("DELETE FROM contexts WHERE id = ?1", [&input.id])?;
+    tx.commit()?;
+    Ok(())
+}
+
+// ---------- settings ----------
+
+fn upsert_setting(conn: &Connection, key: &str, value: &str) -> Result<()> {
+    conn.execute(
+        "INSERT INTO settings (key, value) VALUES (?1, ?2)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        (key, value),
+    )?;
+    Ok(())
+}
+
+/// 書けるキーは sound_enabled と last_review_at だけ。
+/// exp_archived は empty_trash の内部だけで書く(D17)。
+pub fn set_setting(conn: &Connection, input: SettingInput) -> Result<()> {
+    let ok = match input.key.as_str() {
+        "sound_enabled" => matches!(input.value.as_str(), "true" | "false"),
+        "last_review_at" => chrono::DateTime::parse_from_rfc3339(&input.value).is_ok(),
+        _ => {
+            return Err(Error::Validation(format!(
+                "この設定は書けません: {}",
+                input.key
+            )));
+        }
+    };
+    if !ok {
+        return Err(Error::Validation(format!(
+            "設定 {} の値が正しくありません: {}",
+            input.key, input.value
+        )));
+    }
+    upsert_setting(conn, &input.key, &input.value)
+}
+
+fn list_settings(conn: &Connection) -> Result<BTreeMap<String, String>> {
+    let mut stmt = conn.prepare("SELECT key, value FROM settings")?;
+    let rows = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?;
+    Ok(rows.collect::<rusqlite::Result<_>>()?)
+}
+
+/// 完了・ゴミ箱を含む全件。絞り込みは TS 側で行う。
+pub fn list_all(conn: &Connection) -> Result<ListAll> {
+    Ok(ListAll {
+        items: list_items(conn)?,
+        projects: list_projects(conn)?,
+        contexts: list_contexts(conn)?,
+        settings: list_settings(conn)?,
+    })
+}
+
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod tests_rest;
