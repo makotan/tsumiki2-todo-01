@@ -284,3 +284,18 @@ T5d の承認で、承認する Fable が自分で書いて自分で承認した
 | ADR exp-archived-setting / local-sqlite-rust(amended) | 整合 | 式と保存の場所が一致 | |
 
 食い違いは残っていません。ユーザの判断が要る点もありません。
+
+## T6c 書き手の矛盾の確認
+
+対象: 新しい仕様 `screen-20261219-trash-project-empty`(D23a)と、`screen-20261219-row-commands` の front matter の引き直し(`status: amended`、`amended_by` の追加)です。D23b は既存の仕様と整合する不具合の修正なので、仕様は足していません。
+
+突き合わせた文書: 仕様 4 本(topic: trash, projects, menu)
+
+| 相手 | 判定 | 中身 | 解消 |
+|---|---|---|---|
+| screen-20261219-row-commands(amended) | 引き直し | TRASH の下段のプロジェクトの行を [RESTORE / CANCEL] と定めている。新しい仕様はこの 1 行だけを [RESTORE / EMPTY ALL / CANCEL] に直す | `from: ai` どうしなので、新しい仕様の `supersedes` に入れ、front matter だけ `amended` にした |
+| function-20261219-trash-restore | 整合 | 「ゴミ箱を空にすると、項目とゴミ箱のプロジェクトが消える」と一致する | |
+| function-20261219-engage-filter-projects | 整合 | TRASH の下段の出し方は変わらない | |
+| screen-20261219-main | 整合 | TRASH の行で命令の窓を出す点は行の操作の窓が先に引き直し済みで、変わらない | |
+
+食い違いは残っていません。ユーザの判断が要る点もありません。
