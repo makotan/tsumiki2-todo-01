@@ -1,6 +1,8 @@
 import "@testing-library/jest-dom/vitest";
 import { randomFillSync } from "node:crypto";
-import { beforeAll } from "vitest";
+import { cleanup } from "@testing-library/react";
+import { clearMocks } from "@tauri-apps/api/mocks";
+import { afterEach, beforeAll } from "vitest";
 
 // Tauri 公式のモック手順(https://v2.tauri.app/develop/tests/mocking/)にある crypto の補完
 beforeAll(() => {
@@ -30,3 +32,9 @@ globalThis.ResizeObserver ??= class {
 document.head.append(
   Object.assign(document.createElement('style'), { textContent: '[popover] { display: block !important }' }),
 );
+
+// globals: false なので RTL の自動の後片付けが効かない。毎回ここで外す
+afterEach(() => {
+  cleanup();
+  clearMocks();
+});
