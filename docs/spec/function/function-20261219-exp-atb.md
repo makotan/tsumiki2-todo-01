@@ -1,9 +1,9 @@
 ---
 function: 20261219-exp-atb
 title: EXP と ATB ゲージ
-status: accepted
+status: amended
 superseded_by: []
-amended_by: []
+amended_by: [20261219-exp-archived]
 supersedes: []
 topic: [EXP, ATB]
 summary: 完了の件数から EXP の累計を出し(取り消しで減る)、期限が近い項目に ATB ゲージを出す

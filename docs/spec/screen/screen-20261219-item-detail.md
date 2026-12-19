@@ -1,9 +1,9 @@
 ---
 screen: 20261219-item-detail
 title: 項目の詳細の画面
-status: accepted
+status: amended
 superseded_by: []
-amended_by: []
+amended_by: [20261219-mouse-and-fields]
 supersedes: []
 topic: [item, edit]
 summary: 項目を編集する窓。題・メモ・状態・プロジェクト・コンテキスト・日付・相手を直せる

@@ -1,9 +1,9 @@
 ---
 function: 20261219-trash-restore
 title: ゴミ箱と復元
-status: accepted
+status: amended
 superseded_by: []
-amended_by: []
+amended_by: [20261219-exp-archived]
 supersedes: []
 topic: [trash, restore]
 summary: 項目をゴミ箱に移し、元の状態に戻し、ゴミ箱(項目とプロジェクト)を空にする

@@ -114,3 +114,22 @@
 ### ユーザの判断が要る
 
 ありません。
+
+## T5d 書き手の矛盾の確認
+
+突き合わせた文書: 仕様 17 本(引き直す 10 本と新しい 7 本。topic: setting, EXP, trash, command, keymap, list, project, menu, mouse, edit)、ADR 1 本(ローカル保存)。`from: user` の要望(request)は変えていない。
+
+| 相手 | 判定 | 中身 | 解消 |
+|---|---|---|---|
+| function-exp-atb | 矛盾 | 「EXP は保存せず、いつも計算する」と、決定 D17 の `exp_archived` を足す式が両立しない | function-exp-archived で式を引き直した |
+| function-trash-restore | 前提のずれ | 「消した件数」にプロジェクトを数えるかが未決(D16) | function-exp-archived と command-contract-v2 で項目の数だけと定めた |
+| rule-command-contract | 前提のずれ | `settings` の形、拒否の形、`empty_trash` の EXP 保存が未決(D15〜D17) | command-contract-v2 で追加した |
+| model-setting | 前提のずれ | key が 2 つだけで `exp_archived` が無い | setting-exp-archived で足した |
+| function-engage-filter | 矛盾 | PROJECTS は active だけ、という定めが D19(someday を後に、done/trash は下段)と食い違う | engage-filter-projects で引き直した。行動の一覧の条件(D18)も足した |
+| screen-main / screen-projects | 前提のずれ | 行の操作の入口が未決(D19) | row-commands で命令の窓を定めた |
+| screen-main / screen-config / screen-item-detail | 矛盾 | 詳細の窓は Enter で保存だが、D20 ではメモの Enter は改行 | mouse-and-fields で、メモだけ改行・⌘Enter か SAVE で保存、他の欄は Enter 保存のままと定めた |
+| rule-keymap | 前提のずれ | NEXT での ←/→ の使い方と ⌘Enter が未決(D20) | keymap-v2 で追加した |
+| function-clarify(D21) | 整合 | 元の項目を最初の行動に変えて所属させる、と既に同じ。名前の初期値は元の題で、承認済みの文書と食い違わない | 引き直さない |
+| state-project-status ほか | 整合 | 食い違いなし | なし |
+
+check.ts は、引き直す側の `supersedes` に引き直される文書の ID が入っていないと双方向の検査に通らない。そのため、新しい文書の `supersedes` には引き直す対象を入れている(`status` は引き直された側が amended)。

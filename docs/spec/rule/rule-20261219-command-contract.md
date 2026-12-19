@@ -1,9 +1,9 @@
 ---
 rule: 20261219-command-contract
 title: Tauri コマンドの契約
-status: accepted
+status: amended
 superseded_by: []
-amended_by: []
+amended_by: [20261219-command-contract-v2]
 supersedes: []
 topic: [command, tauri]
 summary: 画面側と Rust 側のコマンドの名前・引数・戻り値・規則。キーは camelCase

@@ -1,9 +1,9 @@
 ---
 screen: 20261219-projects
 title: PROJECTS 画面
-status: accepted
+status: amended
 superseded_by: []
-amended_by: []
+amended_by: [20261219-row-commands]
 supersedes: []
 topic: [projects]
 summary: プロジェクトの一覧。次の行動が無いものに NO NEXT ACTION の印を付ける
