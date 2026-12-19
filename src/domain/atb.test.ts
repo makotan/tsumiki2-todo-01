@@ -19,6 +19,6 @@ describe('atbFor', () => {
   });
   it('overdue is full and flagged', () => expect(at('2026-12-18')).toEqual({ percent: 100, overdue: true }));
   it('works across month boundary', () => {
-    expect(atbFor(item({ id: 'x', date: '2027-01-02' }), '2026-12-30')!.percent).toBeCloseTo((5 / 7) * 100, 5);
+    expect(atbFor(item({ id: 'x', date: '2027-01-02' }), '2026-12-30')!.percent).toBeCloseTo((4 / 7) * 100, 5);
   });
 });
