@@ -127,3 +127,6 @@ body {
   .ql-review-buttons .mako-button[data-cursor="active"]::before { animation: none; }
 }
 .ql-review-body > :first-child { margin-top: 0; }
+
+/* T7f:行の操作の窓は overflow:auto になることがあり(題が長いとき)、手が切れるので空ける */
+.ql-command-window .mako-list { padding-left: 26px; }
