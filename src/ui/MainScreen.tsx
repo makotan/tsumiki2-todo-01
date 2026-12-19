@@ -218,7 +218,8 @@ export function MainScreen() {
         {MENU[menuIndex].help}
       </Window>
 
-      <div className="ql-left">
+      {/* D23b: メニューにフォーカスがあるとき、左の窓をクリックしたらフォーカスを左へ移す */}
+      <div className="ql-left" onPointerDownCapture={() => zone === 'menu' && setZone('list')}>
         {isItemView(view) ? (
           <ItemList
             label={MENU.find((m) => m.view === view)!.label}
@@ -307,12 +308,15 @@ export function MainScreen() {
           title={data.projects.find((p) => p.id === restoreProject)?.title ?? 'PROJECT'}
           commands={[
             { value: 'restore', label: 'RESTORE' },
+            // D23a: TRASH の下段のプロジェクトだけが残っても空にできる
+            ...(view === 'trash' ? [{ value: 'empty', label: 'EMPTY ALL' }] : []),
             { value: 'cancel', label: 'CANCEL' },
           ]}
           onSelect={(v) => {
             const id = restoreProject;
             setRestoreProject(null);
             if (v === 'restore') void run(store.updateProject(id, { status: 'active' }));
+            if (v === 'empty') setConfirmEmpty(true);
           }}
           onClose={() => setRestoreProject(null)}
         />
