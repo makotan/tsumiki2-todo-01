@@ -209,3 +209,12 @@ T2 で足す仕様と ADR は、T2 の中で consistency-check.md の手順を�
 
 - materia-ui は v0.1.3 で、ベータ版のライブラリに依存しています。版を固定し(`0.1.3` ちょうど)、上げるときは試してから上げます
 - WKWebView の効果音の自動再生の制限は、T7 の実機で確かめます(最初のキー入力の後に鳴れば要件どおり)
+
+### 4.1 T6 の分け方(2026-12-19 追記)
+
+T5 で画面の差し込み口(`src/ui/views/*View.tsx`、`src/ui/clarify/ClarifyDialog.tsx`)がファイルごとに分かれました。そのため T6 を 2 つに分けて並行にします。
+
+- T6a flows:振り分けの手順(ClarifyDialog)と REVIEW(ReviewView)
+- T6b manage:PROJECTS(ProjectsView、命令の窓、中の行動の一覧)、CONFIG(ConfigView)、DONE / TRASH の下段のプロジェクト(D19)
+
+`MainScreen.tsx`・`store.tsx`・`keys.tsx` を書き換える必要が出たら、最小にとどめ、報告に書きます。マージでぶつかったときはメインが解消します。
