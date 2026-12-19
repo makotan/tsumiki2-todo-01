@@ -294,6 +294,7 @@ export function ProjectsView({ focused }: ViewProps) {
               role="option"
               aria-selected={focused && lc === projects.length}
               data-highlighted={focused && lc === projects.length ? '' : undefined}
+              data-cursor={focused && lc === projects.length ? 'active' : undefined}
               className="mako-list-item ql-row"
               onClick={() => confirmProjectAt(projects.length)}
             >
@@ -381,6 +382,7 @@ function ProjectRowView({ project, highlighted, grabbed, dim, onClick }: Project
       role="option"
       aria-selected={highlighted}
       data-highlighted={highlighted ? '' : undefined}
+      data-cursor={highlighted ? 'active' : undefined}
       data-grabbed={grabbed ? 'true' : undefined}
       data-sortable="true"
       data-dragging={isDragging ? 'true' : undefined}

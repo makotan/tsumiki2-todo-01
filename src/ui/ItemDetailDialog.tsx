@@ -113,7 +113,7 @@ export function ItemDetailDialog({ item, data, onClose }: ItemDetailDialogProps)
           {item.status !== 'trash' && (
             <Button variant="destructive" onClick={() => void run({ status: 'trash' })}>TRASH</Button>
           )}
-          <Button variant="ghost" sound="cancel" onClick={onClose}>CANCEL</Button>
+          <Button sound="cancel" onClick={onClose}>CANCEL</Button>
         </div>
       </DialogContent>
     </Dialog>

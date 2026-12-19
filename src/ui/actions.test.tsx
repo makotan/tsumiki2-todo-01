@@ -25,6 +25,24 @@ describe('収集(item 6)', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
+  it('Enter の後も入力欄を出したまま(空のときは案内の文字を出す)、フォーカスを保つ', async () => {
+    const { user } = await renderApp();
+    await user.keyboard('c');
+    const dlg = await captureDialog();
+    const input = within(dlg).getByRole('textbox', { name: 'TITLE' });
+    expect(input).toHaveAttribute('placeholder', expect.stringContaining('入力'));
+    await waitFor(() => expect(input).toHaveFocus());
+    await user.keyboard('牛乳を買う{Enter}');
+    expect(await within(dlg).findByRole('status')).toHaveTextContent('牛乳を買う');
+    expect(within(dlg).getByRole('textbox', { name: 'TITLE' })).toBe(input);
+    expect(input).toBeVisible();
+    expect(input).toHaveValue('');
+    expect(input).toHaveAttribute('placeholder', expect.stringContaining('次'));
+    expect(input).toHaveFocus();
+    // 知らせは入力欄の上に出す(入力欄が下に押し出されない)
+    expect(within(dlg).getByRole('status').compareDocumentPosition(input) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('⌘N でも開く(一覧の中からでも)', async () => {
     const { user } = await renderApp();
     await user.click(menuItem('NEXT'));

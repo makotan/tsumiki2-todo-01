@@ -1,9 +1,46 @@
-/* materia-ui のピクセルフォントを先頭に残し、日本語はシステムのフォントへ落とす */
+/*
+ * フォント(要件 12):英字はピクセルフォント、日本語は読めるフォントでそろえる。
+ * Reactor7 は仮名の字形を持つので、そのまま並べると仮名だけピクセルフォント(小さい)・
+ * 漢字は Hiragino(大きい)になり、大きさがばらつく。そこで英字の範囲だけ(unicode-range)の
+ * 別名を作り、それ以外(仮名・漢字・全角の記号)はすべて "QL JP" に落とす。
+ * "QL JP" は size-adjust で英字のピクセルフォントの見た目の大きさに寄せる。
+ */
+@font-face {
+  font-family: "QL Latin";
+  src: url("../node_modules/@bruceblay/materia-ui/dist/fonts/Reactor7.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+0000-024F, U+2000-206F, U+2190-21FF, U+25A0-25FF;
+}
+@font-face {
+  font-family: "QL Pixel";
+  src: url("../node_modules/@bruceblay/materia-ui/dist/fonts/silkscreen-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+0000-024F, U+2000-206F, U+2190-21FF, U+25A0-25FF;
+}
+@font-face {
+  font-family: "QL JP";
+  src: local("HiraginoSans-W4"), local("Hiragino Sans W4"), local("HiraKakuProN-W3"),
+    local("Hiragino Kaku Gothic ProN W3");
+  font-weight: 400;
+  size-adjust: 68%;
+}
+@font-face {
+  font-family: "QL JP";
+  src: local("HiraginoSans-W6"), local("Hiragino Sans W6"), local("HiraKakuProN-W6"),
+    local("Hiragino Kaku Gothic ProN W6");
+  font-weight: 700;
+  size-adjust: 68%;
+}
+
 :root {
-  --mako-font: "Reactor7", "Reactor7 Fallback", "Hiragino Sans",
-    "Hiragino Kaku Gothic ProN", sans-serif;
-  --mako-font-pixel: "Mako Pixel", "Silkscreen", "Hiragino Sans",
-    "Hiragino Kaku Gothic ProN", sans-serif;
+  --mako-font: "QL Latin", "QL JP", "Reactor7 Fallback", "Hiragino Sans", sans-serif;
+  --mako-font-pixel: "QL Pixel", "QL JP", "Hiragino Sans", sans-serif;
+  /* T7f:控えめの文字(日付・コンテキスト・入力の案内)が青い地に沈むので明るくする。白との差は残す */
+  --mako-ink-muted: #a4a6c6;
 }
 
 html,
@@ -49,7 +86,7 @@ body {
 .atb-overdue .mako-gauge-fill--atb { background: var(--mako-ink-red); }
 .ql-empty { color: var(--mako-ink-muted); }
 .ql-separator { margin: 12px 0 4px; color: var(--mako-ink-label); }
-.ql-row[data-dim="true"] { opacity: 0.55; }
+.ql-row[data-dim="true"] { opacity: 0.72; }
 .ql-row .row-count, .ql-row .row-value { color: var(--mako-ink-muted); }
 .ql-row .row-marker { color: var(--mako-ink-red); }
 .ql-error { color: var(--mako-ink-red); }
@@ -63,3 +100,33 @@ body {
 .ql-answers { outline: none; }
 .ql-overdue, .ql-no-next { color: var(--mako-ink-red); }
 .ql-review-list { list-style: none; margin: 0 0 8px; padding-left: 12px; }
+
+/* T7f:左の窓は overflow:auto で手のカーソル(左に -38px はみ出す)が切れるので、その分を空ける */
+.ql-list-window .mako-list { padding-left: 28px; }
+
+/* T7f:フォーカスの無い側の手(FF7 の止めた手)は動かさず薄くする */
+/* ライブラリの :hover の規則(詳細度 0,4,1)より強くする:マウスが乗っていても止めた手のまま */
+.mako-list[data-focused="false"] .mako-list-item[data-cursor="inactive"]::before {
+  opacity: 0.4;
+  animation: none;
+  filter: grayscale(0.6) drop-shadow(2px 3px 1px #000000d9);
+}
+
+/* T7f:REVIEW。中身だけを流し、ボタンの列は窓の下に固定する。Enter で押されるボタンに手のカーソル */
+.ql-left > .ql-review { display: flex; flex-direction: column; overflow: hidden; }
+.ql-review-body { flex: 1; min-height: 0; overflow: auto; }
+.ql-review-buttons { margin-top: 20px; padding: 0 0 4px 40px; gap: 52px; align-items: center; flex-shrink: 0; }
+/* ボタンの手(ライブラリの .mako-button::before)を、Enter で押されるボタンに出す */
+.ql-review-buttons .mako-button[data-cursor]::before { opacity: 1; }
+.ql-review-buttons .mako-button[data-cursor="active"]::before { animation: 0.8s steps(2, end) infinite mako-cursor-bob; }
+.ql-review-buttons .mako-button[data-cursor="inactive"]::before {
+  opacity: 0.4;
+  filter: grayscale(0.6) drop-shadow(2px 3px 1px #000000d9);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ql-review-buttons .mako-button[data-cursor="active"]::before { animation: none; }
+}
+.ql-review-body > :first-child { margin-top: 0; }
+
+/* T7f:行の操作の窓は overflow:auto になることがあり(題が長いとき)、手が切れるので空ける */
+.ql-command-window .mako-list { padding-left: 26px; }

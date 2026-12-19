@@ -42,14 +42,16 @@ export function CaptureDialog({ open, onClose }: { open: boolean; onClose: () =>
       <DialogContent className="ql-capture" onFocus={forwardInitialFocus}>
         <DialogTitle>CAPTURE</DialogTitle>
         <DialogDescription>思いついたことを一行で INBOX に入れます(Enter で追加、Esc で閉じる)</DialogDescription>
+        {/* 知らせは入力欄の上に出す。入力欄は Enter の後も同じ位置に残り、フォーカスも保つ */}
+        {message && <p role={message.error ? 'alert' : 'status'} className={message.error ? 'ql-error ql-capture-msg' : 'ql-capture-msg'}>{message.text}</p>}
         <Input
           aria-label="TITLE"
           value={title}
           data-autofocus
+          placeholder={message && !message.error ? '次の項目を入力' : 'ここに入力'}
           onChange={(e) => setTitle(e.target.value)}
           onKeyDown={onKeyDown}
         />
-        {message && <p role={message.error ? 'alert' : 'status'} className={message.error ? 'ql-error' : undefined}>{message.text}</p>}
       </DialogContent>
     </Dialog>
   );
