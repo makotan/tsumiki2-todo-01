@@ -25,7 +25,13 @@ export interface ItemListProps {
   onRowClick: (index: number) => void;
   onComplete: (id: string) => void;
   onReorder: (ids: string[]) => unknown;
+  /** 項目の後に続ける行(DONE / TRASH の下段のプロジェクト、+ ADD ACTION)。行の番号は項目の続き */
+  extraRows?: ExtraRow[];
+  /** extraRows の前に置く区切りの名前(無ければ区切りを置かない) */
+  extraLabel?: string;
 }
+
+export interface ExtraRow { id: string; title: string }
 
 export const PROCESS_LABEL = '▶ PROCESS INBOX';
 
@@ -68,7 +74,24 @@ export function ItemList(p: ItemListProps) {
             ))}
           </SortableContext>
         </DndContext>
-        {p.items.length === 0 && <p className="ql-empty">{p.emptyText}</p>}
+        {p.items.length === 0 && p.emptyText && <p className="ql-empty">{p.emptyText}</p>}
+        {p.extraLabel && (p.extraRows?.length ?? 0) > 0 && <p className="ql-separator">{p.extraLabel}</p>}
+        {p.extraRows?.map((r, j) => {
+          const index = offset + p.items.length + j;
+          const on = p.focused && p.cursor === index;
+          return (
+            <div
+              key={r.id}
+              role="option"
+              aria-selected={on}
+              data-highlighted={on ? '' : undefined}
+              className="mako-list-item ql-row"
+              onClick={() => p.onRowClick(index)}
+            >
+              <span className="row-title">{r.title}</span>
+            </div>
+          );
+        })}
       </div>
     </Window>
   );
