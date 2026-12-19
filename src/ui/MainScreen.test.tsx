@@ -69,6 +69,20 @@ describe('フォーカスとキー操作(item 3)', () => {
     expect(menuItem('NEXT')).toHaveAttribute('aria-selected', 'true');
   });
 
+  it('フォーカスの無い側の手のカーソルは止めて薄くする(data-cursor="inactive")', async () => {
+    const { user } = await renderApp({ items: [item({ id: 'n1', title: '電話する', status: 'next' })] });
+    // メニューにフォーカス:メニューの手が動き、左の一覧には手を出さない
+    expect(menuItem('INBOX')).toHaveAttribute('data-cursor', 'active');
+    await user.keyboard('{ArrowDown}{Enter}');
+    // 一覧にフォーカス:一覧の手が動き、メニューの手は止めて薄くする
+    expect(highlighted('NEXT')).toHaveAttribute('data-cursor', 'active');
+    expect(menuItem('NEXT')).toHaveAttribute('data-cursor', 'inactive');
+    expect(within(menu()).getAllByRole('option').filter((o) => o.getAttribute('data-cursor') === 'active')).toHaveLength(0);
+    await user.keyboard('{Escape}');
+    expect(menuItem('NEXT')).toHaveAttribute('data-cursor', 'active');
+    expect(rows('NEXT').filter((r) => r.hasAttribute('data-cursor'))).toHaveLength(0);
+  });
+
   it('メニューは端で折り返す', async () => {
     const { user } = await renderApp();
     await user.keyboard('{ArrowUp}');

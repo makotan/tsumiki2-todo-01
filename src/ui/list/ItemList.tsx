@@ -50,6 +50,7 @@ export function ItemList(p: ItemListProps) {
             role="option"
             aria-selected={p.focused && p.cursor === 0}
             data-highlighted={p.focused && p.cursor === 0 ? '' : undefined}
+            data-cursor={p.focused && p.cursor === 0 ? 'active' : undefined}
             className="mako-list-item ql-row ql-process"
             onClick={() => p.onRowClick(0)}
           >
@@ -85,6 +86,7 @@ export function ItemList(p: ItemListProps) {
               role="option"
               aria-selected={on}
               data-highlighted={on ? '' : undefined}
+              data-cursor={on ? 'active' : undefined}
               className="mako-list-item ql-row"
               onClick={() => p.onRowClick(index)}
             >
@@ -120,6 +122,7 @@ function Row({ item, highlighted, grabbed, sortable, completable, contextName, t
       role="option"
       aria-selected={highlighted}
       data-highlighted={highlighted ? '' : undefined}
+      data-cursor={highlighted ? 'active' : undefined}
       data-grabbed={grabbed ? 'true' : undefined}
       data-sortable={sortable ? 'true' : undefined}
       data-dragging={isDragging ? 'true' : undefined}

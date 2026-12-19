@@ -258,6 +258,8 @@ export function MainScreen() {
               aria-selected={zone === 'menu' && i === menuIndex}
               data-highlighted={zone === 'menu' && i === menuIndex ? '' : undefined}
               data-selected={zone === 'list' && m.view === view ? '' : undefined}
+              // FF7 の止めた手:フォーカスの無い側のカーソルは動かさず薄くする
+              data-cursor={zone === 'menu' && i === menuIndex ? 'active' : zone === 'list' && m.view === view ? 'inactive' : undefined}
               data-current={m.view === view ? 'true' : undefined}
               className="mako-list-item"
               onClick={() => enterView(i)}

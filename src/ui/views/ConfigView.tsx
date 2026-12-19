@@ -82,6 +82,7 @@ export function ConfigView({ focused }: ViewProps) {
     role: 'option',
     'aria-selected': focused && cur === i,
     'data-highlighted': focused && cur === i ? '' : undefined,
+    'data-cursor': focused && cur === i ? 'active' : undefined,
     className: 'mako-list-item ql-row',
     onClick: () => confirmAt(i),
   });
