@@ -299,3 +299,39 @@ T5d の承認で、承認する Fable が自分で書いて自分で承認した
 | screen-20261219-main | 整合 | TRASH の行で命令の窓を出す点は行の操作の窓が先に引き直し済みで、変わらない | |
 
 食い違いは残っていません。ユーザの判断が要る点もありません。
+
+## T6c 承認(Fable, 2026-12-19)
+
+対象: 新しい仕様 `screen-20261219-trash-project-empty`(D23a)と、`screen-20261219-row-commands` の front matter の引き直しです。
+
+判定: **承認**
+
+| 観点 | 結果 |
+|---|---|
+| 内容が D23a だけか | 命令の窓 [RESTORE / EMPTY ALL / CANCEL] と、EMPTY ALL が確認の窓を出す点は、計画 3.6 の D23 (a) と一致する。D23 に無い決定は足されていない。D23b(クリックでフォーカスを移す)は、キー操作の規則の「クリック = 選ぶ・決定する」に沿う不具合の修正で、仕様が要らないという扱いは妥当である |
+| 元の文書の本文 | `screen-20261219-row-commands` の差分は `status: amended` と `amended_by` の 2 行だけで、本文は変わっていない |
+| 参照の双方向 | 新しい側の `supersedes: [20261219-row-commands]` と、元の側の `amended_by: [20261219-trash-project-empty]` が対になっている。`check.ts` は ADR 4 本・仕様 32 本・躓き 8 本とも ok |
+| 引き直しの作法 | 両方とも `from: ai` なので、`amended` を使える |
+| 書き方 | 概要は 6 文で、結論・理由・対象(DONE の下段は変えない)が単独で読める。経緯は概要のあとにある。summary は 80 字以内で、概要と食い違わない |
+
+承認にあたって直した文言は 1 か所です。概要の「`empty_trash` を呼びます。この命令は…」の「命令」は、命令の窓に並ぶ命令(EMPTY ALL)と紛れるので、「コマンド `empty_trash`」「このコマンドは、ゴミ箱の項目に加えて…」に直しました。中身は変えていません。
+
+### 矛盾の確認
+
+突き合わせた文書: ADR 1 本、仕様 11 本(topic: trash, projects, menu, keymap, command)
+
+| 相手 | 判定 | 中身 | 解消 |
+|---|---|---|---|
+| screen-20261219-row-commands(amended) | 引き直し | 表の「TRASH の下段のプロジェクトの行 = [RESTORE / CANCEL]」の 1 行だけが食い違う。共通の動き(最後に CANCEL、EMPTY ALL は確認の窓)、EMPTY ALL と RESTORE(プロジェクト)の動きは、新しい仕様と一致する | 新しい仕様の `supersedes` と、元の側の `amended_by` で引き直し済み |
+| function-20261219-trash-restore(amended) | 整合 | ゴミ箱を空にすると trash の項目とプロジェクトを消す。プロジェクトの復元は `update_project` でする | |
+| function-20261219-exp-archived | 整合 | 戻り値は消した項目の数だけで、画面はこの数を表示に使う。プロジェクトだけのゴミ箱を空にすると 0 件と出るが、定めのとおりである。EXP の保存は Rust 側の処理で、入口が増えても変わらない | |
+| rule-20261219-command-contract(amended)/ command-contract-v2 | 整合 | `empty_trash` は引数なしで、項目とプロジェクトを消し、項目の数を返す。`update_project` で status を戻す | |
+| rule-20261219-keymap(amended)/ keymap-v2 | 整合 | Enter は命令の窓で決定、クリックは「選ぶ・決定する」。新しいキーは足していない | |
+| screen-20261219-mouse-and-fields | 整合 | 命令の窓の型は行の操作の窓と同じで、TRASH の下段には触れていない | |
+| screen-20261219-main(amended)/ screen-20261219-projects(amended) | 整合 | TRASH の行と PROJECTS の行の Enter は、行の操作の窓が引き直し済みで、今回は変わらない | |
+| function-20261219-engage-filter-projects | 整合 | TRASH の下段に trash のプロジェクトを出す条件は変わらない | |
+| state-20261219-project-status | 整合 | ゴミ箱を空にすると trash のプロジェクトは消え、属していた項目は残る | |
+| request-20261219-gtd-todo(from: user) | 整合 | 「ゴミ箱(元に戻せる)」「キーボードだけで全部操作できる」に沿う。RESTORE は残り、空にする前に確認の窓が出る | |
+| ADR exp-archived-setting | 整合 | `empty_trash` の中の手順は変わらない | |
+
+食い違いは残っていません。ユーザの判断が要る点もありません。
