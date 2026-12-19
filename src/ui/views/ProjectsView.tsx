@@ -269,7 +269,7 @@ export function ProjectsView({ focused }: ViewProps) {
           onReorder={(ids) => run(store.reorderItems(ids))}
         />
       ) : (
-        <Window className="ql-list-window">
+        <Window role="region" aria-label="PROJECTS" className="ql-list-window">
           <p className="mako-window-title">PROJECTS</p>
           <div role="listbox" aria-label="PROJECTS" className="mako-list ql-list" data-focused={focused}>
             <ProjectGroup

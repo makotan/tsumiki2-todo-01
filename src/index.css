@@ -48,6 +48,10 @@ body {
 .ql-atb { width: 96px; }
 .atb-overdue .mako-gauge-fill--atb { background: var(--mako-ink-red); }
 .ql-empty { color: var(--mako-ink-muted); }
+.ql-separator { margin: 12px 0 4px; color: var(--mako-ink-label); }
+.ql-row[data-dim="true"] { opacity: 0.55; }
+.ql-row .row-count, .ql-row .row-value { color: var(--mako-ink-muted); }
+.ql-row .row-marker { color: var(--mako-ink-red); }
 .ql-error { color: var(--mako-ink-red); }
 
 .ql-fields { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; align-items: center; }
