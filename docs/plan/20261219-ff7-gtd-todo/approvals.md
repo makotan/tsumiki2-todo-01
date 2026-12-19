@@ -254,3 +254,33 @@ T5d の承認で、承認する Fable が自分で書いて自分で承認した
 ### メインの判断が要る
 
 - `model-20261219-setting-exp-archived` に足した引き直しの節は、承認した Fable が自分で書きました。内容は D17 の式と、元の文書に残る点の確認だけです。見直すかはメインが決めます
+
+## model 引き直し節の独立承認(Fable, 2026-12-19)
+
+対象: コミット 9ef89a8 のうち、`model-20261219-setting-exp-archived` に足した「項目のモデルの『EXP の導出』の引き直し」の節と、`model-20261219-item` の front matter の変更です。
+この節を書いた Fable とは別の Fable が、書いた人の確認を信じずに突き合わせ直しました。
+
+判定: **承認**
+
+| 観点 | 結果 |
+|---|---|
+| 内容が D17 だけか | 式「10 × `completed_at` を持つ項目の数 + `exp_archived`」は計画 3.6 の D17 と一致する。残りの 2 行は、元の文書に残る点の確認だけである。D17 に無い決定は足されていない |
+| 元の文書の本文 | `model-20261219-item` の差分は `status: amended` と `amended_by` の 2 行だけで、本文は変わっていない |
+| 参照の双方向 | 新しい側の `supersedes: [20261219-setting, 20261219-item]` と、項目のモデルの `amended_by: [20261219-setting-exp-archived]` が対になっている。`check.ts` は ADR 4 本・仕様 31 本・躓き 1 本とも ok |
+| 引き直しの作法 | 両方とも `from: ai` なので、`amended` を使える |
+| 書き方 | 概要は 6 文で、結論・理由・対象が単独で読める。です・ます調で、1 文に 1 つの内容である。経緯は概要のあとにある。summary は 80 字以内で、概要と食い違わない |
+
+### 矛盾の確認
+
+突き合わせた文書: ADR 2 本、仕様 5 本(topic: item, setting, EXP)
+
+| 相手 | 判定 | 中身 | 解消 |
+|---|---|---|---|
+| model-20261219-item(amended) | 整合 | 概要の「この表には保存しません」と、ゴミ箱に移しても `completed_at` を残す点は、引き直しの節が「元の文書のまま」とする点と合う。食い違うのは「EXP の導出」の「EXP は保存しません」の 1 文だけで、節はその 1 文だけを読み替える | |
+| function-20261219-exp-archived | 整合 | 式と、整数の文字列・無ければ 0 が一致 | |
+| function-20261219-exp-atb(amended) | 整合 | 「EXP は保存せず」は function-exp-archived が引き直し済みで、同じ式になる | |
+| model-20261219-setting | 整合 | key を足すだけで、列と既存の key を変えない | |
+| rule-20261219-command-contract-v2 | 整合 | `empty_trash` の内部の処理と、画面側が書かない点が一致 | |
+| ADR exp-archived-setting / local-sqlite-rust(amended) | 整合 | 式と保存の場所が一致 | |
+
+食い違いは残っていません。ユーザの判断が要る点もありません。
